@@ -191,6 +191,15 @@
       "channelLabel": "ویدیوی فارسی",
       "title": "اشتباهی که شر را زایید",
       "ctaLabel": "مشاهده در YouTube ↗"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=8onSv5cCYGA",
+      "autoTitle": false,
+      "thumb": "https://i.ytimg.com/vi/8onSv5cCYGA/hqdefault.jpg",
+      "thumbAlt": "ویدیوی منتخب فارسی",
+      "channelLabel": "ویدیوی فارسی",
+      "title": "هفت آسمان آن چیزی نیست که فکر می‌کنید",
+      "ctaLabel": "مشاهده در YouTube ↗"
     }
   ]
 }
