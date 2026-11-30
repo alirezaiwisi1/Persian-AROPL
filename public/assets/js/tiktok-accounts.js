@@ -7,5 +7,7 @@ window.AROPL_TIKTOK_ACCOUNTS = [
   { username: "keyvan.alalmahdi", name: "K1.hashem", avatar: "assets/images/tiktok/keyvan.alalmahdi.webp" },
   { username: "user2277795158168", name: "Farshadalalmahdi", avatar: "assets/images/tiktok/user2277795158168.webp" },
   { username: "mehr.ecp", name: "Mohamad Hasan AlalMahdi", avatar: "assets/images/tiktok/mehr.ecp.webp" },
-  { username: "maryamalalmahdi", name: "AROPL-Persian", avatar: "assets/images/tiktok/maryamalalmahdi.webp" }
+  { username: "maryamalalmahdi", name: "AROPL-Persian", avatar: "assets/images/tiktok/maryamalalmahdi.webp" },
+  { username: "onlyabaalsadiq", name: "Mohammad Hashem Al Almahdi", avatar: "assets/images/tiktok/onlyabaalsadiq.webp" },
+  { username: "xyzabcii", name: "Maarii Hashem AlAlMahdi❤️", avatar: "assets/images/tiktok/xyzabcii.webp" }
 ];
