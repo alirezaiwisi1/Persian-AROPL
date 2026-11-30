@@ -110,9 +110,10 @@
 })();
 
 
-/* YouTube rails, mobile only: advance one card every 3 s. Stops for good on a
-   rail as soon as the user touches, scrolls, or focuses it; pauses while the
-   rail is off-screen or the tab is hidden. Uses the same breakpoint as the CSS
+/* YouTube rails, mobile only: advance one card every 3 s. After the last video
+   it returns to the channel card and stops. Stops for good on a rail as soon as
+   the user touches, scrolls, or focuses it; pauses while the rail is off-screen
+   or the tab is hidden. Uses the same breakpoint as the CSS
    that turns the rails into centered snap sliders. */
 (() => {
   const mobile = matchMedia('(max-width:560px)');
@@ -122,7 +123,7 @@
   document.querySelectorAll('.youtube-scroller').forEach(sc => {
     const cards = [...sc.children];
     if (cards.length < 2) return;
-    let timer = 0, visible = false, userTookOver = false;
+    let timer = 0, visible = false, stopped = false;
 
     const centered = () => {
       const mid = sc.getBoundingClientRect().left + sc.clientWidth / 2;
@@ -133,22 +134,35 @@
       });
       return best;
     };
-    const advance = () => {
-      const card = cards[(centered() + 1) % cards.length];
+    const show = card => {
       const r = card.getBoundingClientRect(), s = sc.getBoundingClientRect();
       sc.scrollBy({ left: r.left + r.width / 2 - (s.left + s.width / 2), behavior: 'smooth' });
     };
+    const advance = () => {
+      const next = centered() + 1;
+      if (next < cards.length) return show(cards[next]);
+      stop(); rewind(); /* end of rail: back to the channel card, then rest */
+    };
+    /* scroll-snap-stop:always would halt a long smooth scroll at the next card,
+       so snapping is lifted for the trip back and restored when it lands. */
+    const rewind = () => {
+      sc.style.scrollSnapType = 'none';
+      const restore = () => { sc.style.scrollSnapType = ''; clearTimeout(t); sc.removeEventListener('scrollend', restore); };
+      const t = setTimeout(restore, 1500);
+      sc.addEventListener('scrollend', restore);
+      show(cards[0]);
+    };
     const sync = () => {
-      const run = mobile.matches && !still.matches && visible && !document.hidden && !userTookOver;
+      const run = mobile.matches && !still.matches && visible && !document.hidden && !stopped;
       if (run && !timer) timer = setInterval(advance, DELAY);
       if (!run && timer) { clearInterval(timer); timer = 0; }
     };
-    const takeOver = () => {
-      userTookOver = true; sync();
-      TAKEOVER.forEach(t => sc.removeEventListener(t, takeOver));
+    const stop = () => {
+      stopped = true; sync();
+      TAKEOVER.forEach(t => sc.removeEventListener(t, stop));
     };
 
-    TAKEOVER.forEach(t => sc.addEventListener(t, takeOver, { passive: true }));
+    TAKEOVER.forEach(t => sc.addEventListener(t, stop, { passive: true }));
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .5 }).observe(sc);
     document.addEventListener('visibilitychange', sync);
     mobile.addEventListener('change', sync);
