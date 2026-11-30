@@ -110,6 +110,52 @@
 })();
 
 
+/* YouTube rails, mobile only: advance one card every 3 s. Stops for good on a
+   rail as soon as the user touches, scrolls, or focuses it; pauses while the
+   rail is off-screen or the tab is hidden. Uses the same breakpoint as the CSS
+   that turns the rails into centered snap sliders. */
+(() => {
+  const mobile = matchMedia('(max-width:560px)');
+  const still = matchMedia('(prefers-reduced-motion:reduce)');
+  const DELAY = 3000, TAKEOVER = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'];
+
+  document.querySelectorAll('.youtube-scroller').forEach(sc => {
+    const cards = [...sc.children];
+    if (cards.length < 2) return;
+    let timer = 0, visible = false, userTookOver = false;
+
+    const centered = () => {
+      const mid = sc.getBoundingClientRect().left + sc.clientWidth / 2;
+      let best = 0, gap = Infinity;
+      cards.forEach((c, i) => {
+        const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < gap) { gap = d; best = i; }
+      });
+      return best;
+    };
+    const advance = () => {
+      const card = cards[(centered() + 1) % cards.length];
+      const r = card.getBoundingClientRect(), s = sc.getBoundingClientRect();
+      sc.scrollBy({ left: r.left + r.width / 2 - (s.left + s.width / 2), behavior: 'smooth' });
+    };
+    const sync = () => {
+      const run = mobile.matches && !still.matches && visible && !document.hidden && !userTookOver;
+      if (run && !timer) timer = setInterval(advance, DELAY);
+      if (!run && timer) { clearInterval(timer); timer = 0; }
+    };
+    const takeOver = () => {
+      userTookOver = true; sync();
+      TAKEOVER.forEach(t => sc.removeEventListener(t, takeOver));
+    };
+
+    TAKEOVER.forEach(t => sc.addEventListener(t, takeOver, { passive: true }));
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .5 }).observe(sc);
+    document.addEventListener('visibilitychange', sync);
+    mobile.addEventListener('change', sync);
+    still.addEventListener('change', sync);
+  });
+})();
+
 /* --- Hero title fit: keep the name on exactly one line at any viewport/Tina text (resizable-safe) --- */
 (function(){
   var h1=document.getElementById('hero-title'); if(!h1) return;
