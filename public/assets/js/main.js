@@ -80,7 +80,7 @@
   const nf = new Intl.NumberFormat('fa-IR');
   document.querySelectorAll('.youtube-block').forEach(block => {
     const sc = block.querySelector('.youtube-scroller'), heading = block.querySelector('.youtube-block-heading');
-    const cards = [...sc.children], n = cards.length;
+    let cards = [...sc.children], n = cards.length;
     heading.insertAdjacentHTML('beforeend', `<div class="rail-nav"><button class="rail-btn" data-d="1" type="button" aria-label="قبلی">${chev('m9 6 6 6-6 6')}</button><span class="rail-count" aria-live="polite"></span><button class="rail-btn" data-d="-1" type="button" aria-label="بعدی">${chev('m15 6-6 6 6 6')}</button></div>`);
     sc.insertAdjacentHTML('afterend', `<div class="rail-foot" aria-hidden="true"><div class="rail-track"><i class="rail-thumb" style="--w:${100 / n}%"></i></div><div class="rail-hint"><i>‹</i><span>بکشید تا ویدیوهای بعدی را ببینید</span></div></div>`);
     const count = block.querySelector('.rail-count'), thumb = block.querySelector('.rail-thumb');
@@ -96,6 +96,10 @@
       if (p > .02) block.classList.add('moved');
     };
     sc.addEventListener('scroll', update, { passive: true }); addEventListener('resize', update); update();
+    /* youtube-fresh.js added cards: recount and resize the progress thumb. */
+    sc.addEventListener('rail:grow', () => {
+      cards = [...sc.children]; n = cards.length; thumb.style.setProperty('--w', (100 / n) + '%'); update();
+    });
     [prev, next].forEach(b => b.addEventListener('click', () => {
       const step = cards[1].getBoundingClientRect().width + 14;
       const forward = b === next ? 1 : -1; sc.scrollBy({ left: forward * step * (rtl ? -1 : 1), behavior: 'smooth' });
@@ -125,7 +129,8 @@
   const FIRST = 1000, DELAY = 3000, SWIPE = 30;
 
   document.querySelectorAll('.youtube-scroller').forEach(sc => {
-    const cards = [...sc.children];
+    let cards = [...sc.children];
+    sc.addEventListener('rail:grow', () => { cards = [...sc.children]; });
     if (cards.length < 2) return;
     let timer = 0, visible = false, stopped = false, held = false, x0 = 0, y0 = 0;
 
