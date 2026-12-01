@@ -200,6 +200,15 @@
       "channelLabel": "ویدیوی فارسی",
       "title": "هفت آسمان آن چیزی نیست که فکر می‌کنید",
       "ctaLabel": "مشاهده در YouTube ↗"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=6RJ3zxtm6jM",
+      "autoTitle": false,
+      "thumb": "https://i.ytimg.com/vi/6RJ3zxtm6jM/hqdefault.jpg",
+      "thumbAlt": "ویدیوی منتخب فارسی",
+      "channelLabel": "ویدیوی فارسی",
+      "title": "ادیسه: الهامِ فراموش‌شده‌ای از سوی خدا؟",
+      "ctaLabel": "مشاهده در YouTube ↗"
     }
   ]
 }
