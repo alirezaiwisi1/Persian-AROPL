@@ -41,25 +41,7 @@
   let prevLive = new Set();
   let dismissed = false;
 
-  /* Following the alert to the LIVE section counts as "seen": the alert stays
-     gone for the rest of the visit (sessionStorage, so it survives the jump
-     from an inner page to index.html#live). Only an account that was not live
-     at click time brings it back; when every session ends the memory clears. */
-  const SEEN_KEY = 'aropl-live-alert-seen';
-  const readSeen = () => {
-    try { return new Set(JSON.parse(sessionStorage.getItem(SEEN_KEY) || '[]')); } catch (e) { return new Set(); }
-  };
-  const writeSeen = list => {
-    try {
-      if (list && list.length) sessionStorage.setItem(SEEN_KEY, JSON.stringify(list));
-      else sessionStorage.removeItem(SEEN_KEY);
-    } catch (e) { /* storage blocked: in-page dismissal still works */ }
-  };
-  const allSeen = live => {
-    if (!live.length) return false;
-    const seen = readSeen();
-    return live.every(u => seen.has(u));
-  };
+  let firstSync = true; // the page's first data paint (fresh load / refresh)
 
   /* ---------- cards ------------------------------------------------------- */
   const setCard = (card, state, stale) => {
@@ -140,8 +122,7 @@
     subEl = alertEl.querySelector('.live-alert-sub');
     alertEl.querySelector('.live-alert-main').addEventListener('click', () => {
       // Let the link navigate/scroll as usual; just retire the alert.
-      dismissed = true;
-      writeSeen([...prevLive]);
+      dismissed = true; // gone for this page view
       hideAlert();
     });
     alertEl.querySelector('.live-alert-close').addEventListener('click', ev => {
@@ -212,10 +193,14 @@
   };
 
   const syncAlert = (live, freshSession) => {
-    if (!live.length) { dismissed = false; writeSeen(null); hideAlert(); return; }
+    const first = firstSync;
+    firstSync = false;
+    if (!live.length) { dismissed = false; hideAlert(); return; }
     paintAlert(live);
-    // Already followed to the LIVE section for exactly these sessions: stay hidden.
-    if (allSeen(live)) { dismissed = true; hideAlert(); return; }
+    // Loaded (or refreshed, or arrived via index.html#live) with the LIVE
+    // section already on screen: the visitor is looking at it, no alert.
+    // Loaded anywhere else: the alert shows exactly as before.
+    if (first && sectionOnScreen()) { dismissed = true; hideAlert(); return; }
     // A new session always wins: it clears any dismissal and starts the clock.
     if (freshSession) { dismissed = false; showAlert(); return; }
     if (dismissed) return;
