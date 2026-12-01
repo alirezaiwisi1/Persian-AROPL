@@ -36,6 +36,25 @@ BOOK_PAGE_PATHS = {
     "goal": "/books/the-goal-of-the-wise/",
     "manifesto": "/books/the-mahdis-manifesto/",
 }
+BOOKS_PATH = "/books/"
+READER_PATH = "/books/read/"
+
+
+def book_slug(b):
+    return b.get("slug") or b.get("variant", "")
+
+
+def reader_id(b):
+    """Reader id = the book page's folder name (the-goal-of-the-wise)."""
+    path = BOOK_PAGE_PATHS.get(book_slug(b))
+    return path.strip("/").split("/")[-1] if path else book_slug(b)
+
+
+def reader_url(b):
+    """Every 'read' button opens the site's own reader, not the raw PDF."""
+    return READER_PATH + "?b=" + reader_id(b) if b.get("pdfUrl") else "/#books"
+
+
 BOOK_PUBLISHED = {
     "goal": "2022-12",
     "manifesto": "2024",
@@ -111,7 +130,7 @@ BOOK_TPL = """        <article class="book-card book-card--{variant} reveal">
             <h3><a href="{pageUrl}">{titleFa}</a></h3>
             <p>{descriptionFa}</p>
             <div class="book-actions">
-              <a class="gold-button small" href="{pdfUrl}" target="_blank" rel="noopener">مطالعه PDF ↗</a>
+              <a class="gold-button small" href="{readUrl}">مطالعه کتاب</a>
               <a class="outline-button small" href="{audioUrl}" target="_blank" rel="noopener">خوانش صوتی ↗</a>
               <a class="text-link" href="{officialUrl}" target="_blank" rel="noopener">دانلود رسمی ↗</a>
             </div>
@@ -192,7 +211,7 @@ def render_books(books):
             pageUrl=BOOK_PAGE_PATHS.get(b.get("slug") or b.get("variant", ""), "/#books"),
             titleFa=allow_title_html(b.get("titleFa", "")),  # only <br> and <em> survive; the rest is escaped
             descriptionFa=esc(b.get("descriptionFa", "")),
-            pdfUrl=esc(root_rel(b.get("pdfUrl", ""))), audioUrl=esc(b.get("audioUrl", "")),
+            readUrl=esc(reader_url(b)), audioUrl=esc(b.get("audioUrl", "")),
             officialUrl=esc(b.get("officialUrl", "")), blank="            "))
     return BR.join(out)
 
@@ -276,7 +295,7 @@ BOOK_HERO_TPL = """  <section class="book-hero books-stack reveal">
       <p class="book-hero-author">عبدالله هاشم ابا الصادق</p>
 {intro}
       <div class="book-actions">
-        <a class="gold-button small" href="{pdfUrl}" target="_blank" rel="noopener">مطالعه PDF ↗</a>
+        <a class="gold-button small" href="{readUrl}">مطالعه کتاب</a>
         <a class="outline-button small" href="{audioUrl}" target="_blank" rel="noopener">خوانش صوتی ↗</a>
         <a class="text-link" href="{officialUrl}" target="_blank" rel="noopener">دانلود رسمی ↗</a>
       </div>
@@ -295,7 +314,7 @@ def render_book_hero(book):
         spineLabel=esc(book.get("spineLabel", "")),
         titleFa=allow_title_html(book.get("titleFa", "")),
         intro=render_paragraphs(book.get("pageIntro") or book.get("descriptionFa", "")),
-        pdfUrl=esc(root_rel(book.get("pdfUrl", ""))), audioUrl=esc(book.get("audioUrl", "")),
+        readUrl=esc(reader_url(book)), audioUrl=esc(book.get("audioUrl", "")),
         officialUrl=esc(book.get("officialUrl", "")))
 
 
@@ -354,7 +373,7 @@ def book_jsonld(book, page_url):
                 "@id": page_url + "#breadcrumb",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "دین صلح و نور احمدی", "item": SITE_URL + "/"},
-                    {"@type": "ListItem", "position": 2, "name": "کتاب‌ها", "item": SITE_URL + "/#books"},
+                    {"@type": "ListItem", "position": 2, "name": "کتاب‌ها", "item": SITE_URL + BOOKS_PATH},
                     {"@type": "ListItem", "position": 3, "name": plain, "item": page_url},
                 ],
             },
@@ -859,6 +878,38 @@ def main():
     os.makedirs(os.path.dirname(rel_out), exist_ok=True)
     with open(rel_out, "w", encoding="utf-8") as fh:
         fh.write(rel_html)
+
+    # ================= /books/ index: cover + title only =================
+    ordered = sorted(books, key=lambda x: (x.get("order", 0), x.get("variant", "")))
+    cards = []
+    for b in ordered:
+        path = BOOK_PAGE_PATHS.get(book_slug(b))
+        if not path:
+            continue
+        title = esc(plain_title(b.get("titleFa", "")))
+        cards.append(
+            '      <a class="books-index-card reveal" href="%s">\n'
+            '        <span class="books-index-cover"><img src="%s" alt="%s" width="%s" height="1280" loading="lazy" draggable="false"></span>\n'
+            '        <span class="books-index-title">%s</span>\n'
+            '      </a>' % (path, esc(root_rel(b.get("coverImage", ""))), esc(b.get("coverAlt", "")),
+                             b.get("coverWidth", 826), title))
+    bi = open(os.path.join(TPL, "books.html"), encoding="utf-8").read()
+    bi = fill_region(bi, "BOOKS_GRID", BR.join(cards))
+    with open(os.path.join(PUB, "books", "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(bi)
+
+    # ================= /books/read/ reader =================
+    data = [{"id": reader_id(b), "title": plain_title(b.get("titleFa", "")),
+             "author": "عبدالله هاشم ابا الصادق", "src": root_rel(b.get("pdfUrl", "")),
+             "page": BOOK_PAGE_PATHS.get(book_slug(b), BOOKS_PATH)}
+            for b in ordered if b.get("pdfUrl")]
+    rd = open(os.path.join(TPL, "reader.html"), encoding="utf-8").read()
+    rd = re.sub(r"/\* BOOKS_DATA \*/.*?/\* /BOOKS_DATA \*/",
+                lambda m: "const BOOKS = " + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + ";",
+                rd, count=1, flags=re.S)
+    os.makedirs(os.path.join(PUB, "books", "read"), exist_ok=True)
+    with open(os.path.join(PUB, "books", "read", "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(rd)
 
     print("[build-content] books=%d youtube=%d accounts=%d study_fa=%d study_en=%d"
           % (len(books), len(youtube), len(accounts), len(study_fa["sections"]), len(study_en["sections"])))

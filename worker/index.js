@@ -22,6 +22,7 @@ const KNOWN_PAGES = new Set([
   "/",
   "/index.html",
   "/study",
+  "/books",
   "/study.html",
   "/robots.txt",
   "/sitemap.xml",
