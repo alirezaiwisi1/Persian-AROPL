@@ -111,19 +111,22 @@
 
 
 /* YouTube rails, mobile only: advance one card every 3 s. After the last video
-   it returns to the channel card and stops. Stops for good on a rail as soon as
-   the user touches, scrolls, or focuses it; pauses while the rail is off-screen
-   or the tab is hidden. Uses the same breakpoint as the CSS
+   it returns to the channel card and stops. Stops for good on a rail only when
+   the user deliberately swipes it sideways (finger travels >= 30 px, mostly
+   horizontal), scrolls it with a horizontal wheel, or uses the keyboard on it.
+   A stray tap or a vertical page scroll that starts on the rail only pauses it
+   while the finger is down, then autoplay carries on. Also pauses while the
+   rail is off-screen or the tab is hidden. Uses the same breakpoint as the CSS
    that turns the rails into centered snap sliders. */
 (() => {
   const mobile = matchMedia('(max-width:560px)');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
-  const DELAY = 3000, TAKEOVER = ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'];
+  const DELAY = 3000, SWIPE = 30;
 
   document.querySelectorAll('.youtube-scroller').forEach(sc => {
     const cards = [...sc.children];
     if (cards.length < 2) return;
-    let timer = 0, visible = false, stopped = false;
+    let timer = 0, visible = false, stopped = false, held = false, x0 = 0, y0 = 0;
 
     const centered = () => {
       const mid = sc.getBoundingClientRect().left + sc.clientWidth / 2;
@@ -153,16 +156,31 @@
       show(cards[0]);
     };
     const sync = () => {
-      const run = mobile.matches && !still.matches && visible && !document.hidden && !stopped;
+      const run = mobile.matches && !still.matches && visible && !document.hidden && !stopped && !held;
       if (run && !timer) timer = setInterval(advance, DELAY);
       if (!run && timer) { clearInterval(timer); timer = 0; }
     };
-    const stop = () => {
-      stopped = true; sync();
-      TAKEOVER.forEach(t => sc.removeEventListener(t, stop));
-    };
+    const stop = () => { stopped = true; sync(); };
 
-    TAKEOVER.forEach(t => sc.addEventListener(t, stop, { passive: true }));
+    /* Finger down: hold still (never slide a card out from under a finger). */
+    sc.addEventListener('touchstart', e => {
+      const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; held = true; sync();
+    }, { passive: true });
+    /* Deliberate sideways swipe: the user has taken over this rail. */
+    sc.addEventListener('touchmove', e => {
+      if (stopped) return;
+      const t = e.touches[0], dx = Math.abs(t.clientX - x0), dy = Math.abs(t.clientY - y0);
+      if (dx >= SWIPE && dx > dy * 1.5) stop();
+    }, { passive: true });
+    /* Tap or vertical page scroll: let go and carry on from a fresh 3 s. */
+    const release = () => { held = false; if (timer) { clearInterval(timer); timer = 0; } sync(); };
+    sc.addEventListener('touchend', release, { passive: true });
+    sc.addEventListener('touchcancel', release, { passive: true });
+    /* Backup for browsers that hand the pan to native scrolling: the rail
+       itself moving while a finger is on it can only be the user's swipe. */
+    sc.addEventListener('scroll', () => { if (held && !stopped) stop(); }, { passive: true });
+    sc.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+    sc.addEventListener('keydown', stop);
     new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .5 }).observe(sc);
     document.addEventListener('visibilitychange', sync);
     mobile.addEventListener('change', sync);
