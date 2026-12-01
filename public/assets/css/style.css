@@ -864,3 +864,7 @@ html.has-live-alert{scroll-padding-top:calc(var(--header) + env(safe-area-inset-
      name shows on mobile exactly like the homepage (the study page keeps it
      hidden to fit its language switch) */
   .book-page .brand span{display:inline}}
+/* Open mobile menu always sits on top: the LIVE alert slips under it and goes
+   quiet (no taps) until the menu closes, then comes back as it was. */
+html.menu-open .live-alert{z-index:98}
+html.menu-open .live-alert.is-visible{opacity:0;pointer-events:none}
