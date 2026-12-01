@@ -110,7 +110,8 @@
 })();
 
 
-/* YouTube rails, mobile only: advance one card every 3 s. After the last video
+/* YouTube rails, mobile only: once a rail comes on screen the first slide
+   happens after 1 s, then one card every 3 s. After the last video
    it returns to the channel card and stops. Stops for good on a rail only when
    the user deliberately swipes it sideways (finger travels >= 30 px, mostly
    horizontal), scrolls it with a horizontal wheel, or uses the keyboard on it.
@@ -121,7 +122,7 @@
 (() => {
   const mobile = matchMedia('(max-width:560px)');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
-  const DELAY = 3000, SWIPE = 30;
+  const FIRST = 1000, DELAY = 3000, SWIPE = 30;
 
   document.querySelectorAll('.youtube-scroller').forEach(sc => {
     const cards = [...sc.children];
@@ -155,10 +156,12 @@
       sc.addEventListener('scrollend', restore);
       show(cards[0]);
     };
-    const sync = () => {
+    /* Timeout chain instead of setInterval so the first step can be quicker. */
+    const tick = () => { timer = 0; advance(); if (!stopped) timer = setTimeout(tick, DELAY); };
+    const sync = (wait = DELAY) => {
       const run = mobile.matches && !still.matches && visible && !document.hidden && !stopped && !held;
-      if (run && !timer) timer = setInterval(advance, DELAY);
-      if (!run && timer) { clearInterval(timer); timer = 0; }
+      if (run && !timer) timer = setTimeout(tick, wait);
+      if (!run && timer) { clearTimeout(timer); timer = 0; }
     };
     const stop = () => { stopped = true; sync(); };
 
@@ -173,7 +176,7 @@
       if (dx >= SWIPE && dx > dy * 1.5) stop();
     }, { passive: true });
     /* Tap or vertical page scroll: let go and carry on from a fresh 3 s. */
-    const release = () => { held = false; if (timer) { clearInterval(timer); timer = 0; } sync(); };
+    const release = () => { held = false; if (timer) { clearTimeout(timer); timer = 0; } sync(); };
     sc.addEventListener('touchend', release, { passive: true });
     sc.addEventListener('touchcancel', release, { passive: true });
     /* Backup for browsers that hand the pan to native scrolling: the rail
@@ -181,10 +184,10 @@
     sc.addEventListener('scroll', () => { if (held && !stopped) stop(); }, { passive: true });
     sc.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
     sc.addEventListener('keydown', stop);
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .5 }).observe(sc);
-    document.addEventListener('visibilitychange', sync);
-    mobile.addEventListener('change', sync);
-    still.addEventListener('change', sync);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(FIRST); }, { threshold: .5 }).observe(sc);
+    document.addEventListener('visibilitychange', () => sync());
+    mobile.addEventListener('change', () => sync());
+    still.addEventListener('change', () => sync());
   });
 })();
 
