@@ -102,4 +102,18 @@ _mtime = os.path.getmtime(_target)
 assert _mod.normalize_avatar(_a, _tmp2) is False
 assert os.path.getmtime(_target) == _mtime
 
+
+# YouTube watcher: only a /watch landing counts as a regular video; the EU
+# cookie-consent redirect must not let a Short through.
+_wspec = importlib.util.spec_from_file_location(
+    "youtube_watcher", os.path.join(_HERE, "youtube-watcher.py")
+)
+_w = importlib.util.module_from_spec(_wspec)
+_wspec.loader.exec_module(_w)
+assert _w.kind_from_final_url("https://www.youtube.com/shorts/abcdef") == "short"
+assert _w.kind_from_final_url("https://www.youtube.com/watch?v=abcdef") == "regular"
+assert _w.kind_from_final_url(
+    "https://consent.youtube.com/ml?continue=https://www.youtube.com/shorts/abcdef"
+) == "unknown"
+
 print("test_build_content: ok")

@@ -884,6 +884,7 @@ html.menu-open .live-alert.is-visible{opacity:0;pointer-events:none}
 .my-library{padding-top:0}
 .my-library .books-index-head h2{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.2;margin:8px 0 10px;font-weight:800}
 .my-library .books-index-head p{max-width:560px;margin:0 auto;color:var(--muted);line-height:1.9}
+.my-library .books-index-head .my-library-tip{margin-top:8px;font-size:.85rem;opacity:.8}
 .my-books{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;padding:clamp(16px,2.4vw,26px);border-radius:26px;background:linear-gradient(180deg,#121317,#0b0c0f);border:1px solid rgba(253,195,94,.28);box-shadow:0 24px 60px rgba(0,0,0,.45);transition:border-color .25s,box-shadow .25s}
 .my-library.dragging .my-books{border-color:var(--gold);box-shadow:0 0 0 2px rgba(253,195,94,.35),0 24px 60px rgba(0,0,0,.45)}
 .my-book{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 12px 14px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);text-align:center;cursor:pointer;transition:border-color .2s,transform .2s,background .2s}

@@ -113,6 +113,20 @@ def fetch_feed(channel_id, feed_file=None):
     return videos
 
 
+def kind_from_final_url(final):
+    """Where /shorts/<id> ends up: still /shorts/ = Short, /watch = regular.
+    Anything else (the EU cookie-consent page, a sign-in wall) is unknown,
+    so a Short is never committed by mistake."""
+    u = urllib.parse.urlparse(final or "")
+    if not u.netloc.endswith("youtube.com"):
+        return "unknown"
+    if u.path.startswith("/shorts/"):
+        return "short"
+    if u.path == "/watch":
+        return "regular"
+    return "unknown"
+
+
 def is_regular_video(video_id):
     """'regular' = Videos-tab upload, 'short' = Short, 'unknown' = check failed."""
     try:
@@ -123,7 +137,7 @@ def is_regular_video(video_id):
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             final = resp.geturl()
-        return "short" if urllib.parse.urlparse(final).path.startswith("/shorts/") else "regular"
+        return kind_from_final_url(final)
     except Exception:
         return "unknown"
 

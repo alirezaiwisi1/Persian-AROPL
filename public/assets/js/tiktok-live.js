@@ -38,6 +38,10 @@
   const avatarOf = u => { const hit = roster.find(r => r.username.toLowerCase() === u.toLowerCase()); return (hit && hit.avatar) ? hit.avatar : 'assets/images/tiktok/' + u + '.webp'; };
 
   let timer = 0, busy = false, hasData = false, ctrl = null;
+  /* Last fresh Supabase Realtime update. While it is under 2 minutes old the
+     poller stays quiet: no request to the backend and no false error note. */
+  let rtAt = 0;
+  const RT_FRESH_MS = 120000;
   let prevLive = new Set();
   let dismissed = false;
 
@@ -224,7 +228,12 @@
      reuse the SAME presentation path as polling — reorder, summary, alert —
      instead of only flipping badge text. Optional: polling still works alone. */
   window.AROPL_LIVE = {
-    apply(liveUsernames) {
+    apply(liveUsernames, fresh) {
+      if (fresh) {
+        rtAt = Date.now();
+        cards.forEach(c => c.classList.remove('is-stale'));
+        if (note) { note.textContent = 'به‌روزرسانی زنده'; note.classList.remove('is-error'); }
+      }
       const live = new Set((liveUsernames || []).map(u => String(u).toLowerCase()));
       let n = 0;
       byName.forEach((card, name) => setCard(card, live.has(name) ? 'live' : 'offline'));
@@ -276,6 +285,7 @@
   };
 
   const fail = () => {
+    if (Date.now() - rtAt < RT_FRESH_MS) return;
     if (hasData) cards.forEach(c => c.classList.add('is-stale'));
     else cards.forEach(c => setCard(c, 'unknown'));
     if (summary) {
@@ -292,7 +302,7 @@
   };
 
   const load = async () => {
-    if (busy) return;
+    if (busy || Date.now() - rtAt < RT_FRESH_MS) return;
     if (!base) { fail(); return; }
     busy = true;
     ctrl = new AbortController();

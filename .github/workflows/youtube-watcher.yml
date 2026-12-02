@@ -54,4 +54,6 @@ jobs:
             public/index.html public/study.html \
             public/assets/js/config.js public/assets/js/tiktok-accounts.js
           git commit -m "automation: add new YouTube video(s) (github-actions watcher)"
+          # Someone may have pushed since checkout: replay on top, then push.
+          git pull --rebase --autostash
           git push

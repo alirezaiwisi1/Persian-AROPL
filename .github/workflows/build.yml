@@ -31,10 +31,12 @@ jobs:
         run: git diff --exit-code -- tina/tina-lock.json
       - name: syntax-check JavaScript
         run: |
-          for f in public/assets/js/*.js worker/index.js; do
+          for f in public/assets/js/*.js worker/*.js functions/api/youtube/*.js; do
             node --check "$f" || exit 1
           done
+      - name: worker tests
+        run: node --test worker/youtube.test.mjs
       # The generated HTML/JS must match the committed copies; if the build
       # output drifts, the commit forgot to regenerate them.
       - name: generated files in sync
-        run: git diff --exit-code -- public/index.html public/study.html public/assets/js/config.js public/assets/js/tiktok-accounts.js public/the-ahmadi-the-ahmadi-religion-of-peace-and-light/index.html public/books/the-goal-of-the-wise/index.html public/books/the-mahdis-manifesto/index.html public/library/index.html public/books/read/index.html
+        run: git diff --exit-code -- public/index.html public/study.html public/assets/js/config.js public/assets/js/tiktok-accounts.js public/the-ahmadi-religion-of-peace-and-light/index.html public/books/the-goal-of-the-wise/index.html public/books/the-mahdis-manifesto/index.html public/library/index.html public/books/read/index.html

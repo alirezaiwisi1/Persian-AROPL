@@ -25,7 +25,8 @@ content/           ← JSON content edited in TinaCMS
   settings/site.json ← general site text + TikTok API base + refresh interval
 tina/config.ts     ← TinaCMS schema (6 collections)
 scripts/build-content.py ← regenerates tiktok-accounts.js, config.js and renders Study + book + religion HTML
-worker/index.js    ← Cloudflare Worker entrypoint (static assets + /health + optional status proxy)
+worker/index.js    ← Worker entrypoint (assets + /health + /api/youtube); worker/youtube.js shared with Pages
+functions/          ← Cloudflare Pages Functions (/api/youtube/<fa|en>, same code as the Worker)
 wrangler.jsonc     ← Worker + assets configuration
 ```
 

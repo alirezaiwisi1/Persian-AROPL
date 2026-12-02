@@ -39,7 +39,7 @@ window.myBooks = (() => {
     a.querySelector('.my-book-size').textContent = fa(Math.max(.1, Math.round(it.size / 1048576 * 10) / 10)) + ' مگابایت';
     a.querySelector('.my-book-del').onclick = async e => {
       e.preventDefault(); e.stopPropagation();
-      if (confirm('«' + it.title + '» از این دستگاه حذف شود؟')) { await myBooks.del(it.id); render(); }
+      if (confirm('«' + it.title + '» از این دستگاه حذف شود؟')) { await myBooks.del(it.id); try { localStorage.removeItem('pos:' + it.id); } catch {} render(); }
     };
     return a;
   };
@@ -58,6 +58,8 @@ window.myBooks = (() => {
       try { await myBooks.put(last); } catch { return say('ذخیره نشد؛ احتمالاً فضای مرورگر پر است یا حالت خصوصی فعال است.'); }
     }
     say('');
+    /* Safari دادهٔ سایتی را که ۷ روز باز نشده پاک می‌کند؛ درخواست نگهداری دائمی */
+    try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch {}
     if (pdfs.length === 1) location.href = '/books/read/?u=' + encodeURIComponent(last.id);
     else render();
   }

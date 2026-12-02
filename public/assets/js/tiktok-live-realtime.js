@@ -37,9 +37,11 @@
     const t = Date.parse(row.updated_at);
     return !Number.isNaN(t) && (Date.now() - t) < STALE_AFTER_MS;
   };
-  const pushToEngine = () => {
+  // fresh = this update came from a row written in the last 5 minutes, so the
+  // engine may trust it and pause its backend polling.
+  const pushToEngine = (fresh) => {
     if (window.AROPL_LIVE && window.AROPL_LIVE.apply) {
-      window.AROPL_LIVE.apply([...liveUsernames]);
+      window.AROPL_LIVE.apply([...liveUsernames], !!fresh);
     }
   };
 
@@ -48,7 +50,7 @@
     const u = String(row.username).toLowerCase();
     if (row.is_live) liveUsernames.add(u);
     else liveUsernames.delete(u);
-    pushToEngine();
+    pushToEngine(isFresh(row));
   };
 
   const bootstrap = async () => {
@@ -61,7 +63,7 @@
       if (error) throw error;
       liveUsernames.clear();
       (data || []).forEach(r => { if (r && r.username && r.is_live && isFresh(r)) liveUsernames.add(String(r.username).toLowerCase()); });
-      pushToEngine();
+      pushToEngine((data || []).some(isFresh));
     } catch (e) { console.warn('live-rt: bootstrap failed', e); }
   };
 
