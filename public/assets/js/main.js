@@ -55,8 +55,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
       stage.style.setProperty('--shine', (60 - (cur.y - rest.y) * 2.4).toFixed(1) + '%');
       raf = vis ? requestAnimationFrame(draw) : 0;
     };
+    if (still) { draw(); return; } // one draw sets the pose; no animation loop for a book that never turns
     new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) draw(); }, { threshold: .1 }).observe(stage);
-    if (still) { draw(); return; }
     const end = e => {
       if (!drag) return;
       drag = false;

@@ -1,11 +1,11 @@
 {
   "slug": "manifesto",
   "order": 0,
-  "coverWidth": 826,
+  "coverWidth": 835,
   "variant": "manifesto",
   "coverImage": "assets/images/mahdis-manifesto-persian.webp",
   "coverAlt": "جلد کتاب مانیفست مهدی",
-  "coverRatio": 0.646,
+  "coverRatio": 0.652,
   "restRotateY": -26,
   "restRotateX": 4,
   "spineLabel": "مانیفست مهدی",

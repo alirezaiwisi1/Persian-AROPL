@@ -303,15 +303,15 @@ BOOK_HERO_TPL = """  <section class="book-hero books-stack reveal">
   </section>"""
 
 
-# /books/ card: the same 3D book as the homepage, held still (data-static).
+# /library/ card: the homepage's 3D book held still (data-static). Only the
+# cover and the spine face the viewer in that pose; the other faces were never
+# seen, and the bottom one showed as a flickering line while the book bobbed.
 BOOKS_INDEX_TPL = """      <a class="books-index-card reveal" href="{path}">
         <div class="book-stage spine-{spine}" data-static style="--ratio:{ratio}" data-ry="{ry}" data-rx="{rx}">
           <div class="stage-glow" aria-hidden="true"></div>
           <div class="book-float"><div class="book3d">
             <div class="face face-front"><img src="{cover}" alt="{coverAlt}" width="{coverWidth}" height="1280" loading="lazy" draggable="false"></div>
-            <div class="face face-back"></div>
             <div class="face face-spine"><span>{spineLabel}</span></div>
-            <div class="face face-pages"></div><div class="face face-top"></div><div class="face face-bottom"></div>
           </div></div>{award}
           <div class="book-shadow" aria-hidden="true"></div>
         </div>
