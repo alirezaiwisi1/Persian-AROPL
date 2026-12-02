@@ -93,6 +93,23 @@
       </a>
     </div>
   </section>
+
+  <section class="books-index my-library" id="my-library" aria-labelledby="my-library-title">
+    <header class="books-index-head">
+      <span class="kicker">فقط روی همین دستگاه</span>
+      <h2 id="my-library-title">کتابخانه شخصی شما</h2>
+      <p>PDF خودتان را اضافه کنید و با همین Reader بخوانید. فایل‌ها در مرورگر شما می‌مانند و جایی فرستاده نمی‌شوند.</p>
+    </header>
+    <div class="my-books" id="my-books">
+      <label class="my-book my-book-add">
+        <input type="file" id="my-books-file" accept=".pdf,application/pdf" multiple hidden>
+        <span class="my-book-plus" aria-hidden="true">+</span>
+        <span class="my-book-title">افزودن PDF</span>
+        <span class="my-book-size">انتخاب یا رها کردن فایل</span>
+      </label>
+    </div>
+    <p class="my-books-msg" id="my-books-msg" role="status"></p>
+  </section>
 </main>
 
 <footer class="site-footer">
@@ -107,5 +124,6 @@
 <script src="/assets/js/config.js"></script>
 <script src="/assets/js/tiktok-accounts.js"></script>
 <script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/my-books.js" defer></script>
 </body>
 </html>

@@ -161,6 +161,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--border)}
 </section>
 
 <script src="/assets/vendor/pdfjs/pdf.min.js"></script>
+<script src="/assets/js/my-books.js"></script>
 <script>
 /* ============ پیکربندی ============ */
 // کتاب‌های سایت — ساخته‌شده از content/books/*.json با scripts/build-content.py
@@ -379,7 +380,7 @@ function closeReader() {
   const b = BOOKS.find(x => x.id === bookId);
   const fromSite = document.referrer && new URL(document.referrer).origin === location.origin;
   if (fromSite && history.length > 1) history.back();
-  else location.href = b ? b.page : '/books/';
+  else location.href = b ? b.page : '/books/#my-library';
 }
 $('#back').onclick = closeReader;
 addEventListener('keydown', e => {
@@ -403,9 +404,17 @@ function syncUrl(n) {
 }
 (() => {
   const q = new URLSearchParams(location.search);
+  startPage = Math.max(0, parseInt(q.get('p'), 10) || 0);
+  if (q.get('u')) {  // کتاب کتابخانه شخصی (IndexedDB همین دستگاه)
+    myBooks.get(q.get('u')).then(it => {
+      if (!it) return location.replace('/books/#my-library');
+      document.title = it.title + ' | خواندن کتاب';
+      openBook(it, async () => new Uint8Array(await it.blob.arrayBuffer()));
+    }, () => location.replace('/books/#my-library'));
+    return;
+  }
   const b = BOOKS.find(x => x.id === q.get('b'));
   if (!b) { location.replace('/books/'); return; }
-  startPage = Math.max(0, parseInt(q.get('p'), 10) || 0);
   document.title = b.title + ' | خواندن کتاب';
   openBook(b, async () => ({ url: b.src, rangeChunkSize: 262144, disableAutoFetch: true }));
 })();

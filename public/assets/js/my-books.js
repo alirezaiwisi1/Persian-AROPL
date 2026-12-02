@@ -1,0 +1,70 @@
+/* کتابخانه شخصی: PDFهای کاربر فقط روی همین دستگاه (IndexedDB «books-library») — هم در /books/ و هم در Reader */
+window.myBooks = (() => {
+  const dbp = new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open('books-library', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('files', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+  const store = async (mode, fn) => {
+    const d = await dbp;
+    return new Promise((res, rej) => {
+      const t = d.transaction('files', mode); const q = fn(t.objectStore('files'));
+      t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error);
+    });
+  };
+  return {
+    all: async () => ((await store('readonly', s => s.getAll())) || []).sort((a, b) => b.added - a.added),
+    get: id => store('readonly', s => s.get(id)),
+    put: it => store('readwrite', s => s.put(it)),
+    del: id => store('readwrite', s => s.delete(id)),
+  };
+})();
+
+/* بخش «کتابخانه شخصی شما» در /books/ */
+(() => {
+  const grid = document.getElementById('my-books');
+  if (!grid) return;
+  const input = document.getElementById('my-books-file'), msg = document.getElementById('my-books-msg');
+  const fa = n => Number(n).toLocaleString('fa-IR');
+  const say = t => { msg.textContent = t; };
+  const tile = it => {
+    const a = document.createElement('a');
+    a.className = 'my-book'; a.href = '/books/read/?u=' + encodeURIComponent(it.id);
+    a.innerHTML = '<span class="my-book-cover" aria-hidden="true"></span><span class="my-book-title"></span><span class="my-book-size"></span>'
+      + '<button class="my-book-del" type="button" aria-label="حذف کتاب" title="حذف">×</button>';
+    a.querySelector('.my-book-cover').textContent = (it.title || '؟').trim().charAt(0);
+    a.querySelector('.my-book-title').textContent = it.title;
+    a.querySelector('.my-book-size').textContent = fa(Math.max(.1, Math.round(it.size / 1048576 * 10) / 10)) + ' مگابایت';
+    a.querySelector('.my-book-del').onclick = async e => {
+      e.preventDefault(); e.stopPropagation();
+      if (confirm('«' + it.title + '» از این دستگاه حذف شود؟')) { await myBooks.del(it.id); render(); }
+    };
+    return a;
+  };
+  async function render() {
+    let items = [];
+    try { items = await myBooks.all(); } catch { say('مرورگر شما ذخیره‌سازی محلی را اجازه نمی‌دهد (مثلاً حالت خصوصی).'); }
+    grid.querySelectorAll('a.my-book').forEach(n => n.remove());
+    items.forEach(it => grid.append(tile(it)));
+  }
+  async function add(files) {
+    const pdfs = [...files].filter(f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf');
+    if (!pdfs.length) return say('فقط فایل PDF پشتیبانی می‌شود.');
+    let last;
+    for (const f of pdfs) {
+      last = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), title: f.name.replace(/\.pdf$/i, ''), size: f.size, added: Date.now(), blob: f };
+      try { await myBooks.put(last); } catch { return say('ذخیره نشد؛ احتمالاً فضای مرورگر پر است یا حالت خصوصی فعال است.'); }
+    }
+    say('');
+    if (pdfs.length === 1) location.href = '/books/read/?u=' + encodeURIComponent(last.id);
+    else render();
+  }
+  input.onchange = e => { add(e.target.files); e.target.value = ''; };
+  const zone = document.getElementById('my-library');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragging'); });
+  zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('dragging'); });
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragging'); if (e.dataTransfer.files.length) add(e.dataTransfer.files); });
+  render();
+})();
