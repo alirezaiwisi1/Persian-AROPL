@@ -11,7 +11,7 @@ on top as a visual `/admin` panel.
 public/            ← the original static site, untouched design
   index.html       ← fills Books / YouTube / TikTok / text from injected JSON
   study.html       ← Study sections rendered from content/study/*.json at build time
-  religion-of-peace-and-light/index.html ← Religion overview (templates/religion.html + content/religion/*.json)
+  the-ahmadi-religion-of-peace-and-light/index.html ← Religion overview (templates/religion.html + content/religion/*.json)
   books/the-goal-of-the-wise/index.html  ← Goal of the Wise detail page (templates/book.html + content/books/goal.json)
   books/the-mahdis-manifesto/index.html  ← Mahdi's Manifesto detail page (templates/book.html + content/books/manifesto.json)
   assets/          ← css, js, images, pdf (original files)
@@ -52,7 +52,7 @@ Open `/admin` (mobile or desktop). Six collections, no HTML/CSS/JS/JSON editing 
 
 - **تنظیمات سایت — Site Settings** (general site text, hero, section headings, TikTok API base)
 - **کتاب‌ها — Books** (card + detail-page title, meta, intro and sections)
-- **دین صلح و نور احمدی — Religion Overview** (the `/religion-of-peace-and-light/` page)
+- **دین صلح و نور احمدی — Religion Overview** (the `/the-ahmadi-religion-of-peace-and-light/` page)
 - **ویدیوهای یوتیوب — YouTube** (per block: channel card + video list)
 - **حساب‌های تیک‌تاک — TikTok Profiles** (username, display name, avatar, profile URL, language, order, featured)
 - **مطالعه — Study** (FA + EN sections built from paragraph / subheading / quote / final-note blocks)

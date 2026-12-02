@@ -34,10 +34,14 @@ const KNOWN_PAGES = new Set([
 
 // Real directories under public/. /admin is the TinaCMS admin SPA
 // (robots-disallowed); it handles its own client-side routing.
-// /books/ and /religion-of-peace-and-light/ hold the dedicated SEO pages
+// /books/, /library/ and /the-ahmadi-religion-of-peace-and-light/ hold the dedicated SEO pages
 // (book detail pages + religion overview); a missing file under them still
 // 404s via the ASSETS fetch below.
-const KNOWN_PREFIXES = ["/assets/", "/admin/", "/books/", "/religion-of-peace-and-light/"];
+const KNOWN_PREFIXES = ["/assets/", "/admin/", "/books/", "/library/", "/the-ahmadi-religion-of-peace-and-light/"];
+
+// Moved pages (2026-12): old URLs keep working and pass their SEO weight.
+const MOVED = { "/books": "/library/", "/books/": "/library/", "/books/index.html": "/library/" };
+const OLD_RELIGION = "/religion-of-peace-and-light";
 
 export default {
   async fetch(request, env, ctx) {
@@ -60,6 +64,12 @@ export default {
       path = decodeURIComponent(url.pathname);
     } catch {
       return new Response("not found", { status: 404 });
+    }
+
+    const moved = MOVED[path] ||
+      (path === OLD_RELIGION || path.startsWith(OLD_RELIGION + "/") ? "/the-ahmadi-religion-of-peace-and-light/" : "");
+    if (moved) {
+      return Response.redirect(new URL(moved + url.search + url.hash, url.origin), 301);
     }
 
     // Unknown path: return the custom 404 page with a real 404 status.

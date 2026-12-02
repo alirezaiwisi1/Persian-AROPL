@@ -26,17 +26,17 @@ CONTENT = os.path.join(ROOT, "content")
 BR = "\n"
 
 # Dedicated pages (SEO content expansion). The book detail pages live under
-# /books/<slug>/ and the religion overview under /religion-of-peace-and-light/.
+# /books/<slug>/, the index at /library/ and the religion overview under /the-ahmadi-religion-of-peace-and-light/.
 # Publication dates are verified: Goal Dec 2022 (study page, §07);
 # Manifesto Nov 2024 (its PDF CreationDate). Keep these in sync with the
 # TinaCMS book/religion collections when a slug or date changes.
 SITE_URL = "https://aroplfarsi.pages.dev"
-RELIGION_PATH = "/religion-of-peace-and-light/"
+RELIGION_PATH = "/the-ahmadi-religion-of-peace-and-light/"
 BOOK_PAGE_PATHS = {
     "goal": "/books/the-goal-of-the-wise/",
     "manifesto": "/books/the-mahdis-manifesto/",
 }
-BOOKS_PATH = "/books/"
+BOOKS_PATH = "/library/"
 READER_PATH = "/books/read/"
 
 
@@ -389,7 +389,7 @@ def book_jsonld(book, page_url):
                 "@id": page_url + "#breadcrumb",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "دین صلح و نور احمدی", "item": SITE_URL + "/"},
-                    {"@type": "ListItem", "position": 2, "name": "کتاب‌ها", "item": SITE_URL + BOOKS_PATH},
+                    {"@type": "ListItem", "position": 2, "name": "کتابخانه", "item": SITE_URL + BOOKS_PATH},
                     {"@type": "ListItem", "position": 3, "name": plain, "item": page_url},
                 ],
             },
@@ -912,7 +912,8 @@ def main():
             spineLabel=esc(b.get("spineLabel", ""))))
     bi = open(os.path.join(TPL, "books.html"), encoding="utf-8").read()
     bi = fill_region(bi, "BOOKS_GRID", BR.join(cards))
-    with open(os.path.join(PUB, "books", "index.html"), "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.join(PUB, BOOKS_PATH.strip("/")), exist_ok=True)
+    with open(os.path.join(PUB, BOOKS_PATH.strip("/"), "index.html"), "w", encoding="utf-8") as fh:
         fh.write(bi)
 
     # ================= /books/read/ reader =================
