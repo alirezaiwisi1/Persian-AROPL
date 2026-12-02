@@ -1,3 +1,6 @@
+/* Service Worker (only for sharing a PDF to the installed app on Android; no offline cache). */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
 (() => {
   const toggle = document.querySelector('.menu-toggle');
   const menu = document.querySelector('.mobile-menu');

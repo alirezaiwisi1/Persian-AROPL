@@ -1,4 +1,5 @@
 {
+  "id": "/",
   "name": "AROPL Farsi",
   "short_name": "AROPL Farsi",
   "description": "دین صلح و نور احمدی — کتاب‌ها، ویدیوها و منابع منتخب.",
@@ -24,6 +25,33 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/books/open/",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "title": "title",
+      "files": [
+        {
+          "name": "pdf",
+          "accept": [
+            "application/pdf",
+            ".pdf"
+          ]
+        }
+      ]
+    }
+  },
+  "file_handlers": [
+    {
+      "action": "/books/read/?open=file",
+      "accept": {
+        "application/pdf": [
+          ".pdf"
+        ]
+      }
     }
   ]
 }

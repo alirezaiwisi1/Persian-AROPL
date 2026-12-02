@@ -416,6 +416,15 @@ function syncUrl(n) {
 (() => {
   const q = new URLSearchParams(location.search);
   startPage = Math.max(0, parseInt(q.get('p'), 10) || 0);
+  if (q.get('open') === 'file') {  // «باز کردن با» روی کروم دسکتاپ (manifest → file_handlers)
+    if (!('launchQueue' in window)) return location.replace('/library/#my-library');
+    launchQueue.setConsumer(async p => {
+      if (!p.files || !p.files.length) return;
+      try { const it = await myBooks.add(await p.files[0].getFile()); location.replace('/books/read/?u=' + encodeURIComponent(it.id)); }
+      catch { location.replace('/library/#my-library'); }
+    });
+    return;
+  }
   if (q.get('u')) {  // کتاب کتابخانه شخصی (IndexedDB همین دستگاه)
     myBooks.get(q.get('u')).then(it => {
       if (!it) return location.replace('/library/#my-library');

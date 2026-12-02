@@ -1,5 +1,6 @@
-/* کتابخانه شخصی: PDFهای کاربر فقط روی همین دستگاه (IndexedDB «books-library») — هم در /books/ و هم در Reader */
-window.myBooks = (() => {
+/* کتابخانه شخصی: PDFهای کاربر فقط روی همین دستگاه (IndexedDB «books-library»).
+   هم صفحه‌ها (/library/ و Reader) و هم Service Worker (/sw.js، برای «اشتراک‌گذاری» اندروید) از همین فایل استفاده می‌کنند. */
+self.myBooks = (() => {
   const dbp = new Promise((res, rej) => {
     try {
       const r = indexedDB.open('books-library', 1);
@@ -17,13 +18,19 @@ window.myBooks = (() => {
   return {
     all: async () => ((await store('readonly', s => s.getAll())) || []).sort((a, b) => b.added - a.added),
     get: id => store('readonly', s => s.get(id)),
-    put: it => store('readwrite', s => s.put(it)),
     del: id => store('readwrite', s => s.delete(id)),
+    /* یک فایل PDF را ذخیره می‌کند و رکوردش را برمی‌گرداند */
+    add: async f => {
+      const it = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), title: String(f.name || 'PDF').replace(/\.pdf$/i, ''), size: f.size, added: Date.now(), blob: f };
+      await store('readwrite', s => s.put(it));
+      return it;
+    },
   };
 })();
 
 /* بخش «کتابخانه شخصی شما» در /books/ */
 (() => {
+  if (!self.document) return; // داخل Service Worker
   const grid = document.getElementById('my-books');
   if (!grid) return;
   const input = document.getElementById('my-books-file'), msg = document.getElementById('my-books-msg');
@@ -54,8 +61,7 @@ window.myBooks = (() => {
     if (!pdfs.length) return say('فقط فایل PDF پشتیبانی می‌شود.');
     let last;
     for (const f of pdfs) {
-      last = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), title: f.name.replace(/\.pdf$/i, ''), size: f.size, added: Date.now(), blob: f };
-      try { await myBooks.put(last); } catch { return say('ذخیره نشد؛ احتمالاً فضای مرورگر پر است یا حالت خصوصی فعال است.'); }
+      try { last = await myBooks.add(f); } catch { return say('ذخیره نشد؛ احتمالاً فضای مرورگر پر است یا حالت خصوصی فعال است.'); }
     }
     say('');
     /* Safari دادهٔ سایتی را که ۷ روز باز نشده پاک می‌کند؛ درخواست نگهداری دائمی */
@@ -70,3 +76,6 @@ window.myBooks = (() => {
   zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('dragging'); if (e.dataTransfer.files.length) add(e.dataTransfer.files); });
   render();
 })();
+
+/* Service Worker: لازم برای «اشتراک‌گذاری» PDF از فایل‌های اندروید به اپ نصب‌شده */
+if (self.document && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

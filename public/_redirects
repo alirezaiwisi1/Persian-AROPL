@@ -1,4 +1,4 @@
-# Moved pages (2026-12). Cloudflare Pages reads this file; worker/index.js has the same 301s.
+# Moved pages (2026-12). Cloudflare Pages and Workers assets both read this file.
 /books /library/ 301
 /books/ /library/ 301
 /books/index.html /library/ 301
