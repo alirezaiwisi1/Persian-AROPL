@@ -1,0 +1,6 @@
+# Moved pages (2026-12). Cloudflare Pages reads this file; worker/index.js has the same 301s.
+/books /library/ 301
+/books/ /library/ 301
+/books/index.html /library/ 301
+/religion-of-peace-and-light /the-ahmadi-religion-of-peace-and-light/ 301
+/religion-of-peace-and-light/* /the-ahmadi-religion-of-peace-and-light/ 301
