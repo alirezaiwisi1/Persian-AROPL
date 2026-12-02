@@ -116,4 +116,25 @@ assert _w.kind_from_final_url(
     "https://consent.youtube.com/ml?continue=https://www.youtube.com/shorts/abcdef"
 ) == "unknown"
 
+assert _w.kind_from_head(200, None) == "short"
+assert _w.kind_from_head(303, "https://www.youtube.com/watch?v=abcdef") == "regular"
+assert _w.kind_from_head(302, "/watch?v=abcdef") == "regular"
+assert _w.kind_from_head(302, "https://consent.youtube.com/m?continue=x") == "unknown"
+assert _w.kind_from_head(429, None) == "unknown"
+
+# A video an editor deleted must not come back; a new one must be added;
+# a video whose Shorts check failed earlier is still added once it passes.
+_v = lambda *ids: [{"id": i, "title": i} for i in ids]
+_feed = _v("new1", "unk1", "kept", "deleted", "old")
+# first run with the seen file: page has "kept"; "deleted"/"old" are below it
+_add, _seen = _w.pick_new(_feed, _v("new1", "kept", "deleted", "old"), {"kept"}, None)
+assert [x["id"] for x in _add] == ["new1"], _add
+assert {"kept", "deleted", "old", "new1"} <= set(_seen) and "unk1" not in _seen
+# next run: "unk1" now checks as regular -> added; "deleted" still not
+_add, _seen = _w.pick_new(_feed, _v("new1", "unk1", "kept", "deleted"), {"kept", "new1"}, _seen)
+assert [x["id"] for x in _add] == ["unk1"], _add
+# editor removes "new1" from the page -> not re-added
+_add, _ = _w.pick_new(_feed, _v("new1", "unk1", "kept"), {"kept", "unk1"}, _seen)
+assert _add == [], _add
+
 print("test_build_content: ok")

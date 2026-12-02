@@ -44,6 +44,7 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -130,19 +131,62 @@ def kind_from_final_url(final):
     return "unknown"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # read the Location ourselves; never load /watch
+
+
+_no_redirect = urllib.request.build_opener(_NoRedirect)
+
+
+def kind_from_head(status, location):
+    """HEAD /shorts/<id>: 200 = Short; a redirect to /watch = regular; any
+    other answer is unknown. Same rule as worker/youtube.js kindFromHead."""
+    if status == 200:
+        return "short"
+    if 300 <= status < 400 and location:
+        return kind_from_final_url(urllib.parse.urljoin("https://www.youtube.com/", location))
+    return "unknown"
+
+
 def is_regular_video(video_id):
-    """'regular' = Videos-tab upload, 'short' = Short, 'unknown' = check failed."""
+    """'regular' = Videos-tab upload, 'short' = Short, 'unknown' = check failed.
+    The redirect is not followed: /watch pages answer 429 to datacenter IPs
+    (GitHub runners) far more often than /shorts/ does."""
+    req = urllib.request.Request(
+        f"https://www.youtube.com/shorts/{video_id}",
+        headers={"User-Agent": "aropl-yt-watcher/1.0", "Cookie": "SOCS=CAI"},
+        method="HEAD",
+    )
     try:
-        req = urllib.request.Request(
-            f"https://www.youtube.com/shorts/{video_id}",
-            headers={"User-Agent": "aropl-yt-watcher/1.0", "Cookie": "SOCS=CAI"},
-            method="HEAD",
-        )
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            final = resp.geturl()
-        return kind_from_final_url(final)
+        with _no_redirect.open(req, timeout=10) as resp:
+            return kind_from_head(resp.status, None)
+    except urllib.error.HTTPError as e:
+        return kind_from_head(e.code, e.headers.get("Location"))
     except Exception:
         return "unknown"
+
+
+# Every id the watcher has ever added (or found already on the page), per
+# channel. A video an editor deletes in Tina stays in this list, so the next
+# run does not put it back. Lives outside content/ so Tina and the build do
+# not see it.
+SEEN_FILE = os.path.join(ROOT, "scripts", "youtube-seen.json")
+
+
+def pick_new(feed, regular, existing, seen):
+    """-> (videos to add, updated seen list).
+
+    seen None = first run with this file: everything on the page counts as
+    seen, and so does every feed entry older than the newest one on the page
+    (it was either deleted on purpose or never wanted)."""
+    if seen is None:
+        ids = [v["id"] for v in feed]
+        cut = next((i for i, vid in enumerate(ids) if vid in existing), len(ids))
+        seen = sorted(existing) + [vid for vid in ids[cut:] if vid not in existing]
+    had = set(seen)
+    to_add = [v for v in regular if v["id"] not in had and v["id"] not in existing]
+    return to_add, seen + sorted(set(existing) - had) + [v["id"] for v in to_add]
 
 
 def to_entry(video_id, ch, title):
@@ -165,6 +209,12 @@ def main(argv):
         feed_file = argv[argv.index("--feed-file") + 1]
 
     total_added = 0
+    try:
+        with open(SEEN_FILE, encoding="utf-8") as fh:
+            seen_all = json.load(fh)
+    except FileNotFoundError:
+        seen_all = {}
+    seen_before = json.dumps(seen_all, sort_keys=True)
     channels = CHANNELS
     if feed_file:
         # Offline test mode: only the FA channel, fed from the local file.
@@ -188,12 +238,10 @@ def main(argv):
             data = json.load(fh)
         existing = {extract_video_id(str(v.get("url", ""))) for v in data.get("videos", [])}
         existing.discard("")
-        to_add = [v for v in regular if v["id"] not in existing]
+        to_add, seen_all[ch["lang"]] = pick_new(feed, regular, existing, seen_all.get(ch["lang"]))
         print(f"[{ch['lang']}] checked={len(regular)} fresh={len(to_add)} "
               f"({', '.join(v['id'] for v in to_add) or 'none'})")
-        if not to_add:
-            continue
-        if dry_run:
+        if not to_add or dry_run:
             total_added += len(to_add)
             continue
         for v in to_add:
@@ -202,6 +250,10 @@ def main(argv):
             json.dump(data, fh, ensure_ascii=False, indent=2)
             fh.write("\n")
         total_added += len(to_add)
+    if not dry_run and json.dumps(seen_all, sort_keys=True) != seen_before:
+        with open(SEEN_FILE, "w", encoding="utf-8") as fh:
+            json.dump(seen_all, fh, indent=1)
+            fh.write("\n")
     print(f"total added: {total_added}{' (dry run)' if dry_run else ''}")
     return 0
 

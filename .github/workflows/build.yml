@@ -31,7 +31,7 @@ jobs:
         run: git diff --exit-code -- tina/tina-lock.json
       - name: syntax-check JavaScript
         run: |
-          for f in public/assets/js/*.js worker/*.js functions/api/youtube/*.js; do
+          for f in public/assets/js/*.js public/sw.js worker/*.js functions/api/youtube/*.js; do
             node --check "$f" || exit 1
           done
       - name: worker tests

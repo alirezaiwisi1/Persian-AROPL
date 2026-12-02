@@ -85,8 +85,12 @@ h2::after{content:"";flex:1;height:1px;background:var(--border)}
   background:rgba(30,35,39,.8);color:#fff;font-size:15px;opacity:0;transition:opacity .15s;padding:0}
 .page:hover .mode{opacity:1}
 @media (hover:none){.page .mode{opacity:.7}}
-.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:3;direction:ltr}
-.textLayer span{position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+/* لایهٔ متن pdf.js 4.x (برگرفته از web/pdf_viewer.css) */
+.textLayer{position:absolute;inset:0;overflow:clip;line-height:1;z-index:3;direction:ltr;text-align:initial;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0}
+.textLayer :is(span,br){position:absolute;white-space:pre;color:transparent;transform-origin:0 0;cursor:text}
+.textLayer span.markedContent{top:0;height:0}
+.textLayer br::selection{background:transparent}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:0;cursor:default;user-select:none}
 .textLayer ::selection{background:rgba(253,195,94,.42)}
 .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);z-index:6;pointer-events:none}
 .toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--surface-2);border:1px solid var(--border);
@@ -160,13 +164,14 @@ h2::after{content:"";flex:1;height:1px;background:var(--border)}
   <div class="pages" id="pages"></div>
 </section>
 
-<script src="/assets/vendor/pdfjs/pdf.min.js"></script>
 <script src="/assets/js/my-books.js"></script>
-<script>
+<script type="module">
+/* pdf.js 4.10.38 (legacy build، برای Safariهای قدیمی‌تر). نسخهٔ 3.x حفرهٔ CVE-2024-4367 داشت. */
+import * as pdfjsLib from '/assets/vendor/pdfjs/pdf.min.mjs';
 /* ============ پیکربندی ============ */
 // کتاب‌های سایت — ساخته‌شده از content/books/*.json با scripts/build-content.py
 const BOOKS = [{"id": "the-mahdis-manifesto", "title": "مانیفست مهدی", "author": "عبدالله هاشم ابا الصادق", "src": "/assets/pdf/The_Mahdis_Manifesto_Booklet_Farsi.pdf", "page": "/books/the-mahdis-manifesto/"}, {"id": "the-goal-of-the-wise", "title": "هدف حکیم", "author": "عبدالله هاشم ابا الصادق", "src": "/assets/pdf/The-Goal-of-the-Wise-Persian.pdf", "page": "/books/the-goal-of-the-wise/"}];
-pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc = '/assets/vendor/pdfjs/pdf.worker.min.mjs';
 
 /* ============ ابزارها ============ */
 const $ = s => document.querySelector(s);
@@ -228,7 +233,8 @@ async function openBook(meta, getData) {
   syncDm();
   try {
     const src = await getData();
-    const doc = await pdfjsLib.getDocument(src instanceof Uint8Array ? { data: src } : src).promise;
+    // isEvalSupported: false — PDF هیچ‌وقت نتواند کد بسازد و اجرا کند (لایهٔ دوم دفاع)
+    const doc = await pdfjsLib.getDocument({ ...src, isEvalSupported: false }).promise;
     if (my !== token) return;
     pdf = doc;
     const p1 = await pdf.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width;
@@ -301,7 +307,7 @@ async function renderPage(el) {
     const mk = cls => { const c = h('canvas', { className: cls }); c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr); c.style.width = vp.width + 'px'; c.style.height = vp.height + 'px'; return c; };
     const base = mk('base'), ctx = base.getContext('2d');
     await page.render({ canvasContext: ctx, viewport: vp, transform: [dpr, 0, 0, dpr, 0, 0] }).promise;
-    if (el._k !== key) return;
+    if (el._k !== key) { base.width = base.height = 0; return; }
 
     // صفحهٔ از قبل تاریک (اسلاید و غیره) را تشخیص بده
     const s = h('canvas'); s.width = s.height = 16; const sc = s.getContext('2d'); sc.drawImage(base, 0, 0, 16, 16);
@@ -311,7 +317,9 @@ async function renderPage(el) {
 
     // لایهٔ تصاویر اصلی روی بوم وارونه‌شده
     const ov = mk('ov'), oc = ov.getContext('2d');
-    (await imageBoxes(page, vp, dpr, base.width, base.height)).forEach(([x, y, w, hh]) => oc.drawImage(base, x, y, w, hh, x, y, w, hh));
+    const boxes = await imageBoxes(page, vp, dpr, base.width, base.height);
+    if (el._k !== key) { base.width = base.height = ov.width = ov.height = 0; return; } // در این فاصله از دید خارج شد
+    boxes.forEach(([x, y, w, hh]) => oc.drawImage(base, x, y, w, hh, x, y, w, hh));
 
     el.replaceChildren(base, ov);
     el.append(h('button', { className: 'mode', type: 'button', textContent: '◐', title: 'تغییر حالت همین صفحه', onclick: () => { el.dataset.force = isDark(el) ? 'light' : 'dark'; applyMode(el); } }));
@@ -319,7 +327,7 @@ async function renderPage(el) {
 
     try { // لایهٔ متن قابل انتخاب
       const tl = h('div', { className: 'textLayer' }); tl.style.setProperty('--scale-factor', vp.scale); el.append(tl);
-      pdfjsLib.renderTextLayer({ textContentSource: await page.getTextContent(), container: tl, viewport: vp, textDivs: [] });
+      await new pdfjsLib.TextLayer({ textContentSource: page.streamTextContent(), container: tl, viewport: vp }).render();
     } catch {}
   } catch (e) { el._k = null; }
 }
@@ -402,6 +410,17 @@ addEventListener('keydown', e => {
   else if (e.key === '-') zoom(1 / 1.2);
 });
 
+/* PDF شخصی از IndexedDB: به‌جای کپی کل فایل در حافظه، pdf.js فقط تکه‌هایی را که لازم دارد
+   از Blob می‌خواند (همان کاری که برای کتاب‌های سایت با range request می‌شود). */
+async function blobSource(blob) {
+  const CH = 262144;
+  const range = new pdfjsLib.PDFDataRangeTransport(blob.size, new Uint8Array(await blob.slice(0, CH).arrayBuffer()));
+  range.requestDataRange = (begin, end) => {
+    blob.slice(begin, end).arrayBuffer().then(b => range.onDataRange(begin, new Uint8Array(b)));
+  };
+  return { range, length: blob.size, rangeChunkSize: CH, disableAutoFetch: true };
+}
+
 /* ============ شروع: /books/read/?b=<کتاب>&p=<صفحه> ============ */
 let startPage = 0, urlT = 0;
 function syncUrl(n) {
@@ -416,8 +435,10 @@ function syncUrl(n) {
   startPage = Math.max(0, parseInt(q.get('p'), 10) || 0);
   if (q.get('open') === 'file') {  // «باز کردن با» روی کروم دسکتاپ (manifest → file_handlers)
     if (!('launchQueue' in window)) return location.replace('/library/#my-library');
+    const none = setTimeout(() => location.replace('/library/#my-library'), 3000); // فایلی نرسید
     launchQueue.setConsumer(async p => {
       if (!p.files || !p.files.length) return;
+      clearTimeout(none);
       try { const it = await myBooks.add(await p.files[0].getFile()); location.replace('/books/read/?u=' + encodeURIComponent(it.id)); }
       catch { location.replace('/library/#my-library'); }
     });
@@ -427,7 +448,7 @@ function syncUrl(n) {
     myBooks.get(q.get('u')).then(it => {
       if (!it) return location.replace('/library/#my-library');
       document.title = it.title + ' | خواندن کتاب';
-      openBook(it, async () => new Uint8Array(await it.blob.arrayBuffer()));
+      openBook(it, () => blobSource(it.blob));
     }, () => location.replace('/library/#my-library'));
     return;
   }

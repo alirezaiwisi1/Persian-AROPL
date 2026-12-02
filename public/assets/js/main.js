@@ -105,7 +105,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').cat
       cards = [...sc.children]; n = cards.length; thumb.style.setProperty('--w', (100 / n) + '%'); update();
     });
     [prev, next].forEach(b => b.addEventListener('click', () => {
-      const step = cards[1].getBoundingClientRect().width + 14;
+      const step = (cards[1] || cards[0]).getBoundingClientRect().width + 14;
       const forward = b === next ? 1 : -1; sc.scrollBy({ left: forward * step * (rtl ? -1 : 1), behavior: 'smooth' });
     }));
   });

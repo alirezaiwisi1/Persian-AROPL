@@ -51,6 +51,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add content/youtube/youtube-fa.json content/youtube/youtube-en.json \
+            scripts/youtube-seen.json \
             public/index.html public/study.html \
             public/assets/js/config.js public/assets/js/tiktok-accounts.js
           git commit -m "automation: add new YouTube video(s) (github-actions watcher)"
