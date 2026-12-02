@@ -315,7 +315,7 @@ BOOK_HERO_TPL = """  <section class="book-hero books-stack reveal">
 {intro}
       <div class="book-actions">
         <a class="gold-button small" href="{readUrl}">مطالعه کتاب</a>
-{audio}        <a class="text-link" href="{officialUrl}" target="_blank" rel="noopener">دانلود رسمی ↗</a>
+{audio}        <a class="text-link" href="{officialUrl}" target="_blank" rel="noopener">{officialLabel}</a>
       </div>
     </div>
   </section>"""
@@ -348,9 +348,13 @@ def render_book_hero(book):
         titleFa=allow_title_html(book.get("titleFa", "")),
         intro=render_paragraphs(book.get("pageIntro") or book.get("descriptionFa", "")),
         author=esc(author_fa(book)), readUrl=esc(reader_url(book)),
+        # no audio reading -> that slot offers the PDF download instead
         audio=('        <a class="outline-button small" href="%s" target="_blank" rel="noopener">خوانش صوتی ↗</a>\n'
-               % esc(book["audioUrl"])) if book.get("audioUrl") else "",
-        officialUrl=esc(book.get("officialUrl", "")))
+               % esc(book["audioUrl"])) if book.get("audioUrl") else
+              ('        <a class="outline-button small" href="%s" download>دانلود PDF</a>\n'
+               % esc(root_rel(book["pdfUrl"]))) if book.get("pdfUrl") else "",
+        officialUrl=esc(book.get("officialUrl", "")),
+        officialLabel=esc(book.get("officialLabel") or "دانلود رسمی ↗"))
 
 
 def render_book_related(book, books):
