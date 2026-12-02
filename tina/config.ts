@@ -128,6 +128,8 @@ export default defineConfig({
           },
           { name: "variant", label: "شناسه ظاهری (مانند manifesto)", type: "string", description: "CSS modifier روی book-card—" },
           { name: "order", label: "ترتیب نمایش (عدد کوچک‌تر اول)", type: "number" },
+          { name: "showOnHome", label: "نمایش در صفحهٔ اصلی", type: "boolean",
+            description: "خاموش = کتاب فقط در کتابخانه (‎/library/‎) و صفحهٔ خودش دیده می‌شود. خالی یعنی روشن." },
           { name: "coverImage", label: "جلد کتاب", type: "image" },
           { name: "coverAlt", label: "متن جایگزین جلد", type: "string" },
           { name: "coverRatio", label: "نسبت جلد (عرض/ارتفاع)", type: "number" },

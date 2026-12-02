@@ -35,6 +35,7 @@ RELIGION_PATH = "/the-ahmadi-religion-of-peace-and-light/"
 BOOK_PAGE_PATHS = {
     "goal": "/books/the-goal-of-the-wise/",
     "manifesto": "/books/the-mahdis-manifesto/",
+    "haft": "/books/al-haft-al-sharif/",
 }
 BOOKS_PATH = "/library/"
 READER_PATH = "/books/read/"
@@ -62,7 +63,19 @@ BOOK_PUBLISHED = {
 BOOK_EN_TITLES = {
     "goal": "The Goal of the Wise",
     "manifesto": "The Mahdi's Manifesto",
+    "haft": "Al-Haft Al-Shareef",
 }
+SPINES = {"manifesto": "gold", "goal": "black", "haft": "black"}
+AUTHOR_FA = "عبدالله هاشم ابا الصادق"
+# Books not written by Aba Al-Sadiq: (Persian line, schema.org author, translator)
+BOOK_AUTHORS = {
+    "haft": ("امام جعفر صادق (ع)، به روایت مفضّل بن عمر — ترجمهٔ عبدالله هاشم ابا الصادق",
+             "Ja'far al-Sadiq", "Abdullah Hashem Aba Al-Sadiq"),
+}
+
+
+def author_fa(b):
+    return BOOK_AUTHORS.get(book_slug(b), (AUTHOR_FA,))[0]
 
 
 def load(path):
@@ -196,14 +209,16 @@ STUDY_BLOCK_TPLS = {
 
 
 def render_books(books):
-    out, spine_map = [], {"manifesto": "gold", "goal": "black"}
+    out = []
     for b in sorted(books, key=lambda x: (x.get("order", 0), x.get("variant", ""))):
+        if b.get("showOnHome") is False:  # library-only book: not on the homepage or the religion page
+            continue
         # The card is rendered on the homepage (root) AND on the religion
         # page (a subdirectory), so its asset/link paths must be
         # root-relative; a book without a dedicated page falls back to #books.
         out.append(BOOK_TPL.format(
             variant=esc(b.get("variant", "")),
-            spine=spine_map.get(b.get("variant", ""), "gold"),
+            spine=SPINES.get(b.get("variant", ""), "gold"),
             ratio=b.get("coverRatio", 0.65), coverWidth=b.get("coverWidth", 826), ry=b.get("restRotateY", -24), rx=b.get("restRotateX", 4),
             cover=esc(root_rel(b.get("coverImage", ""))), coverAlt=esc(b.get("coverAlt", "")),
             award=AWARD_BADGE if b.get("variant") == "goal" else "",
@@ -239,6 +254,10 @@ def render_paragraphs(text):
     for chunk in re.split(r"\n\s*\n", (text or "").strip()):
         chunk = chunk.strip()
         if not chunk:
+            continue
+        lines = chunk.split("\n")
+        if all(l.startswith("- ") for l in lines):  # a block of "- item" lines is a list
+            paras.append("<ul>" + "".join("<li>" + esc(l[2:].strip()) + "</li>" for l in lines) + "</ul>")
             continue
         paras.append("<p>" + esc(chunk).replace("\n", "<br>") + "</p>")
     return BR.join(paras)
@@ -292,12 +311,11 @@ BOOK_HERO_TPL = """  <section class="book-hero books-stack reveal">
     <div class="book-hero-body">
       <span class="kicker">کتاب</span>
       <h1>{titleFa}</h1>
-      <p class="book-hero-author">عبدالله هاشم ابا الصادق</p>
+      <p class="book-hero-author">{author}</p>
 {intro}
       <div class="book-actions">
         <a class="gold-button small" href="{readUrl}">مطالعه کتاب</a>
-        <a class="outline-button small" href="{audioUrl}" target="_blank" rel="noopener">خوانش صوتی ↗</a>
-        <a class="text-link" href="{officialUrl}" target="_blank" rel="noopener">دانلود رسمی ↗</a>
+{audio}        <a class="text-link" href="{officialUrl}" target="_blank" rel="noopener">دانلود رسمی ↗</a>
       </div>
     </div>
   </section>"""
@@ -320,9 +338,8 @@ BOOKS_INDEX_TPL = """      <a class="books-index-card reveal" href="{path}">
 
 
 def render_book_hero(book):
-    spine_map = {"manifesto": "gold", "goal": "black"}
     return BOOK_HERO_TPL.format(
-        spine=spine_map.get(book.get("variant", ""), "gold"),
+        spine=SPINES.get(book.get("variant", ""), "gold"),
         ratio=book.get("coverRatio", 0.65), coverWidth=book.get("coverWidth", 826),
         ry=book.get("restRotateY", -24), rx=book.get("restRotateX", 4),
         cover=esc(root_rel(book.get("coverImage", ""))), coverAlt=esc(book.get("coverAlt", "")),
@@ -330,7 +347,9 @@ def render_book_hero(book):
         spineLabel=esc(book.get("spineLabel", "")),
         titleFa=allow_title_html(book.get("titleFa", "")),
         intro=render_paragraphs(book.get("pageIntro") or book.get("descriptionFa", "")),
-        readUrl=esc(reader_url(book)), audioUrl=esc(book.get("audioUrl", "")),
+        author=esc(author_fa(book)), readUrl=esc(reader_url(book)),
+        audio=('        <a class="outline-button small" href="%s" target="_blank" rel="noopener">خوانش صوتی ↗</a>\n'
+               % esc(book["audioUrl"])) if book.get("audioUrl") else "",
         officialUrl=esc(book.get("officialUrl", "")))
 
 
@@ -362,13 +381,17 @@ def book_jsonld(book, page_url):
         "@id": page_url + "#book",
         "name": plain,
         "alternateName": BOOK_EN_TITLES.get(slug, ""),
-        "author": {"@type": "Person", "name": "Abdullah Hashem Aba Al-Sadiq"},
+        "author": {"@type": "Person", "name": BOOK_AUTHORS.get(slug, (0, "Abdullah Hashem Aba Al-Sadiq"))[1]},
         "inLanguage": "fa",
         "bookFormat": "https://schema.org/EBook",
         "url": page_url,
         "description": book.get("pageMetaDescription") or book.get("descriptionFa", ""),
         "datePublished": BOOK_PUBLISHED.get(slug, ""),
     }
+    if not book_entity["datePublished"]:
+        del book_entity["datePublished"]
+    if slug in BOOK_AUTHORS:
+        book_entity["translator"] = {"@type": "Person", "name": BOOK_AUTHORS[slug][2]}
     if slug == "goal":
         book_entity["award"] = "Italy International Book Award 2025"
     data = {
@@ -904,7 +927,7 @@ def main():
             continue
         title = esc(plain_title(b.get("titleFa", "")))
         cards.append(BOOKS_INDEX_TPL.format(
-            path=path, title=title, spine={"manifesto": "gold", "goal": "black"}.get(b.get("variant", ""), "gold"),
+            path=path, title=title, spine=SPINES.get(b.get("variant", ""), "gold"),
             ratio=b.get("coverRatio", 0.65), coverWidth=b.get("coverWidth", 826),
             ry=b.get("restRotateY", -24), rx=b.get("restRotateX", 4),
             cover=esc(root_rel(b.get("coverImage", ""))), coverAlt=esc(b.get("coverAlt", "")),
@@ -918,7 +941,7 @@ def main():
 
     # ================= /books/read/ reader =================
     data = [{"id": reader_id(b), "title": plain_title(b.get("titleFa", "")),
-             "author": "عبدالله هاشم ابا الصادق", "src": root_rel(b.get("pdfUrl", "")),
+             "author": author_fa(b), "src": root_rel(b.get("pdfUrl", "")),
              "page": BOOK_PAGE_PATHS.get(book_slug(b), BOOKS_PATH)}
             for b in ordered if b.get("pdfUrl")]
     rd = open(os.path.join(TPL, "reader.html"), encoding="utf-8").read()
