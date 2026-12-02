@@ -868,17 +868,15 @@ html.has-live-alert{scroll-padding-top:calc(var(--header) + env(safe-area-inset-
    quiet (no taps) until the menu closes, then comes back as it was. */
 html.menu-open .live-alert{z-index:98}
 html.menu-open .live-alert.is-visible{opacity:0;pointer-events:none}
-/* /books/ index — cover + title only */
+/* /books/ index — the 3D book (held still) + title in a rounded gold-edged box */
 .books-index{width:min(100%,1180px);margin:0 auto;padding:clamp(26px,4vw,48px) clamp(18px,4vw,44px) clamp(70px,9vw,120px)}
 .books-index-head{text-align:center;margin-bottom:clamp(30px,4.5vw,56px)}
 .books-index-head h1{font-size:clamp(2.2rem,5vw,4rem);line-height:1.1;margin:8px 0 0;font-weight:800;letter-spacing:-.02em}
-.books-index-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,260px));justify-content:center;gap:clamp(26px,4vw,52px)}
-.books-index-card{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
-.books-index-cover{display:block;width:100%;aspect-ratio:.707;border-radius:4px;overflow:hidden;background:#101216;border:1px solid rgba(255,255,255,.07);box-shadow:0 22px 50px rgba(0,0,0,.42);transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease}
-.books-index-cover img{width:100%;height:100%;object-fit:cover}
-.books-index-title{font-size:1.08rem;font-weight:700;color:var(--text);transition:color .2s}
-.books-index-card:hover .books-index-cover,.books-index-card:focus-visible .books-index-cover{transform:translateY(-6px);border-color:rgba(253,195,94,.35);box-shadow:0 30px 64px rgba(0,0,0,.5)}
+.books-index-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,400px));justify-content:center;gap:clamp(18px,3vw,36px)}
+.books-index-card{display:flex;flex-direction:column;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,#121317,#0b0c0f);border:1px solid rgba(253,195,94,.28);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 24px 60px rgba(0,0,0,.45),0 0 38px rgba(253,195,94,.06);transition:border-color .3s,box-shadow .3s,transform .3s}
+.books-index-card .book-stage.book-stage{--h:min(330px,52vw);min-height:calc(var(--h) + 110px);border:0;border-radius:0;background:transparent;cursor:pointer}
+.books-index-title{padding:4px 18px 30px;text-align:center;font-size:clamp(1.25rem,2.4vw,1.7rem);font-weight:700;color:var(--text);transition:color .25s}
+.books-index-card:hover,.books-index-card:focus-visible{transform:translateY(-4px);border-color:rgba(253,195,94,.6);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 30px 70px rgba(0,0,0,.5),0 0 48px rgba(253,195,94,.16)}
 .books-index-card:hover .books-index-title,.books-index-card:focus-visible .books-index-title{color:var(--gold)}
-.books-index-card:focus-visible{outline:none}
-@media(max-width:560px){.books-index-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}.books-index-title{font-size:.92rem}}
-@media(prefers-reduced-motion:reduce){.books-index-cover{transition:none}}
+@media(max-width:600px){.books-index-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.books-index-card{border-radius:20px}.books-index-card .book-stage.book-stage{--h:min(190px,40vw);min-height:calc(var(--h) + 64px)}.books-index-title{padding:0 10px 18px;font-size:1rem}}
+@media(prefers-reduced-motion:reduce){.books-index-card{transition:none}}

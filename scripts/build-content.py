@@ -303,6 +303,22 @@ BOOK_HERO_TPL = """  <section class="book-hero books-stack reveal">
   </section>"""
 
 
+# /books/ card: the same 3D book as the homepage, held still (data-static).
+BOOKS_INDEX_TPL = """      <a class="books-index-card reveal" href="{path}">
+        <div class="book-stage spine-{spine}" data-static style="--ratio:{ratio}" data-ry="{ry}" data-rx="{rx}">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="book-float"><div class="book3d">
+            <div class="face face-front"><img src="{cover}" alt="{coverAlt}" width="{coverWidth}" height="1280" loading="lazy" draggable="false"></div>
+            <div class="face face-back"></div>
+            <div class="face face-spine"><span>{spineLabel}</span></div>
+            <div class="face face-pages"></div><div class="face face-top"></div><div class="face face-bottom"></div>
+          </div></div>{award}
+          <div class="book-shadow" aria-hidden="true"></div>
+        </div>
+        <span class="books-index-title">{title}</span>
+      </a>"""
+
+
 def render_book_hero(book):
     spine_map = {"manifesto": "gold", "goal": "black"}
     return BOOK_HERO_TPL.format(
@@ -887,12 +903,13 @@ def main():
         if not path:
             continue
         title = esc(plain_title(b.get("titleFa", "")))
-        cards.append(
-            '      <a class="books-index-card reveal" href="%s">\n'
-            '        <span class="books-index-cover"><img src="%s" alt="%s" width="%s" height="1280" loading="lazy" draggable="false"></span>\n'
-            '        <span class="books-index-title">%s</span>\n'
-            '      </a>' % (path, esc(root_rel(b.get("coverImage", ""))), esc(b.get("coverAlt", "")),
-                             b.get("coverWidth", 826), title))
+        cards.append(BOOKS_INDEX_TPL.format(
+            path=path, title=title, spine={"manifesto": "gold", "goal": "black"}.get(b.get("variant", ""), "gold"),
+            ratio=b.get("coverRatio", 0.65), coverWidth=b.get("coverWidth", 826),
+            ry=b.get("restRotateY", -24), rx=b.get("restRotateX", 4),
+            cover=esc(root_rel(b.get("coverImage", ""))), coverAlt=esc(b.get("coverAlt", "")),
+            award=AWARD_BADGE if b.get("variant") == "goal" else "",
+            spineLabel=esc(b.get("spineLabel", ""))))
     bi = open(os.path.join(TPL, "books.html"), encoding="utf-8").read()
     bi = fill_region(bi, "BOOKS_GRID", BR.join(cards))
     with open(os.path.join(PUB, "books", "index.html"), "w", encoding="utf-8") as fh:

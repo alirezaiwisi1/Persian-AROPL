@@ -36,12 +36,13 @@
   document.querySelectorAll('.book-stage').forEach(stage => {
     const book = stage.querySelector('.book3d');
     const rest = { y: +stage.dataset.ry, x: +stage.dataset.rx };
-    const cur = reduce ? { ...rest } : { y: rest.y - 70, x: rest.x + 10 };
+    const still = reduce || stage.hasAttribute('data-static'); // /books/ cards: no turn, tilt or drag
+    const cur = still ? { ...rest } : { y: rest.y - 70, x: rest.x + 10 };
     const tgt = { ...rest };
     let turns = 0, drag = false, px = 0, py = 0, sx = 0, sy = 0, vis = false, raf = 0;
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     const draw = () => {
-      if (coarse && !drag) {
+      if (coarse && !drag && !still) {
         const r = stage.getBoundingClientRect();
         tgt.y = rest.y + turns + ((r.top + r.height / 2) / innerHeight - .5) * -22;
       }
@@ -52,7 +53,7 @@
       raf = vis ? requestAnimationFrame(draw) : 0;
     };
     new IntersectionObserver(([e]) => { vis = e.isIntersecting; if (vis && !raf) draw(); }, { threshold: .1 }).observe(stage);
-    if (reduce) { draw(); return; }
+    if (still) { draw(); return; }
     const end = e => {
       if (!drag) return;
       drag = false;
