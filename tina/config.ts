@@ -82,7 +82,6 @@ export default defineConfig({
           { name: "scrollCueText", label: "متن اسکرول‌کنید", type: "string" },
           { name: "ctaKicker", label: "پایان صفحه — کیکر", type: "string" },
           { name: "officialUrl", label: "وب‌سایت رسمی (لینک)", type: "string" },
-          { name: "officialLabel", label: "وب‌سایت رسمی (متن دکمه)", type: "string", description: "خالی = «دانلود رسمی ↗»" },
           { name: "officialLabel", label: "وب‌سایت رسمی (برچسب)", type: "string" },
           {
             name: "socialLinks", label: "شبکه‌های اجتماعی (کارت‌ها)", type: "object", list: true,
@@ -143,6 +142,7 @@ export default defineConfig({
           { name: "pdfUrl", label: "لینک PDF", type: "string" },
           { name: "audioUrl", label: "لینک خوانش صوتی (تلگرام)", type: "string" },
           { name: "officialUrl", label: "لینک دانلود رسمی", type: "string" },
+          { name: "officialLabel", label: "وب‌سایت رسمی (متن دکمه)", type: "string", description: "خالی = «دانلود رسمی ↗»" },
         ],
       },
       {
