@@ -135,7 +135,7 @@ def is_regular_video(video_id):
     try:
         req = urllib.request.Request(
             f"https://www.youtube.com/shorts/{video_id}",
-            headers={"User-Agent": "aropl-yt-watcher/1.0"},
+            headers={"User-Agent": "aropl-yt-watcher/1.0", "Cookie": "SOCS=CAI"},
             method="HEAD",
         )
         with urllib.request.urlopen(req, timeout=10) as resp:

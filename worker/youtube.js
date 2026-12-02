@@ -56,7 +56,9 @@ async function videoKind(id, origin, ctx) {
     const r = await fetch(`https://www.youtube.com/shorts/${id}`, {
       method: "HEAD",
       redirect: "manual",
-      headers: { "User-Agent": "aropl-site/1.0" },
+      // SOCS=CAI: consent already answered, so EU edges get the real answer
+      // instead of a redirect to consent.youtube.com.
+      headers: { "User-Agent": "aropl-site/1.0", Cookie: "SOCS=CAI" },
     });
     kind = kindFromHead(r.status, r.headers.get("location"));
   } catch {
