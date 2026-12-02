@@ -75,6 +75,8 @@ export function parseFeed(xml) {
   return [...String(xml).matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => {
     const id = (m[1].match(/<yt:videoId>([A-Za-z0-9_-]{6,})<\/yt:videoId>/) || [])[1];
     const title = (m[1].match(/<title>([\s\S]*?)<\/title>/) || [])[1];
+    // views="0" = a scheduled Premiere or live that has not started yet.
+    if (/<media:statistics views="0"/.test(m[1])) return null;
     return id && title ? { id, title: unescapeXml(title.trim()) } : null;
   }).filter(Boolean);
 }

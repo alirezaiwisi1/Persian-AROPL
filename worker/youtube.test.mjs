@@ -14,6 +14,11 @@ test("parseFeed reads id and title, newest first, and decodes entities", () => {
   ]);
 });
 
+test("parseFeed skips Premieres that have not started (views=0)", () => {
+  const xml = `<entry><yt:videoId>CCCCCCCCCCC</yt:videoId><title>soon</title><media:group><media:community><media:statistics views="0"/></media:community></media:group></entry>`;
+  assert.deepEqual(parseFeed(xml), []);
+});
+
 test("parseFeed skips entries without an id", () => {
   assert.deepEqual(parseFeed(`<entry><title>x</title></entry>`), []);
 });

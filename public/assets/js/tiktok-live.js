@@ -228,7 +228,7 @@
      reuse the SAME presentation path as polling — reorder, summary, alert —
      instead of only flipping badge text. Optional: polling still works alone. */
   window.AROPL_LIVE = {
-    apply(liveUsernames, fresh) {
+    apply(liveUsernames, fresh, knownUsernames) {
       if (fresh) {
         rtAt = Date.now();
         cards.forEach(c => c.classList.remove('is-stale'));
@@ -236,7 +236,8 @@
       }
       const live = new Set((liveUsernames || []).map(u => String(u).toLowerCase()));
       let n = 0;
-      byName.forEach((card, name) => setCard(card, live.has(name) ? 'live' : 'offline'));
+      const known = knownUsernames ? new Set(knownUsernames.map(u => String(u).toLowerCase())) : null;
+      byName.forEach((card, name) => setCard(card, live.has(name) ? 'live' : (!known || known.has(name)) ? 'offline' : 'unknown'));
       byName.forEach((card, name) => { if (live.has(name)) n++; });
       const liveList = [...live];
       const freshSession = !hasData || liveList.some(u => !prevLive.has(u));

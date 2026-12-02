@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
         }
         rows.push({
           username,
-          is_live: group === "live" ? true : !!a.isLive,
+          is_live: group === "live" && a.isLive === true, // same rule as tiktok-live.js
           connected: !!a.connected,
           last_live_at: validTs(a.lastLiveAt),
           last_offline_at: validTs(a.lastOfflineAt),
@@ -83,18 +83,8 @@ Deno.serve(async (req) => {
         });
       }
     }
-    // Merge any account the backend knows but didn't include → offline.
-    const seen = new Set(rows.map((r) => r.username));
-    for (const a of (data.unknown ?? []) as Account[]) {
-      const u = String(a.username || "").toLowerCase();
-      if (u && !seen.has(u)) {
-        rows.push({
-          username: u, is_live: false, connected: false,
-          last_live_at: validTs(a.lastLiveAt), last_offline_at: validTs(a.lastOfflineAt),
-          updated_at: new Date().toISOString(),
-        });
-      }
-    }
+    // Accounts the backend could not check (data.unknown) are not written:
+    // their row goes stale after 5 minutes and the site shows them as unknown.
 
     const { error } = await supabase
       .from("tiktok_state")

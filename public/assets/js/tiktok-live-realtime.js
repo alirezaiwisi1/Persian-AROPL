@@ -26,7 +26,7 @@
 
   /* Compose the full live list and hand it to the polling engine's shared
      presentation path (AROPL_LIVE.apply): badges + summary + reorder + alert. */
-  const liveUsernames = new Set();
+  const rows = new Map(); // username -> latest tiktok_state row
 
   // The watcher rewrites updated_at every minute, so a row older than
   // 5 minutes means it has missed 5 runs: do not trust it. The 30-second
@@ -39,17 +39,19 @@
   };
   // fresh = this update came from a row written in the last 5 minutes, so the
   // engine may trust it and pause its backend polling.
+  // Only rows written in the last 5 minutes count; an account with no fresh
+  // row (the backend could not check it) shows as unknown, never offline.
   const pushToEngine = (fresh) => {
     if (window.AROPL_LIVE && window.AROPL_LIVE.apply) {
-      window.AROPL_LIVE.apply([...liveUsernames], !!fresh);
+      const live = [], known = [];
+      rows.forEach((r, u) => { if (isFresh(r)) { known.push(u); if (r.is_live) live.push(u); } });
+      window.AROPL_LIVE.apply(live, !!fresh, known);
     }
   };
 
   const applyRow = (row) => {
     if (!row || !row.username) return;
-    const u = String(row.username).toLowerCase();
-    if (row.is_live) liveUsernames.add(u);
-    else liveUsernames.delete(u);
+    rows.set(String(row.username).toLowerCase(), row);
     pushToEngine(isFresh(row));
   };
 
@@ -61,8 +63,8 @@
         .select('username, is_live, updated_at')
         .order('username');
       if (error) throw error;
-      liveUsernames.clear();
-      (data || []).forEach(r => { if (r && r.username && r.is_live && isFresh(r)) liveUsernames.add(String(r.username).toLowerCase()); });
+      rows.clear();
+      (data || []).forEach(r => { if (r && r.username) rows.set(String(r.username).toLowerCase(), r); });
       pushToEngine((data || []).some(isFresh));
     } catch (e) { console.warn('live-rt: bootstrap failed', e); }
   };
@@ -74,7 +76,7 @@
       { event: '*', schema: 'public', table: 'tiktok_state' },
       (payload) => {
         if (payload.eventType === 'DELETE' && payload.old && payload.old.username) {
-          liveUsernames.delete(String(payload.old.username).toLowerCase());
+          rows.delete(String(payload.old.username).toLowerCase());
           pushToEngine();
         } else if (payload.new) {
           applyRow(payload.new);

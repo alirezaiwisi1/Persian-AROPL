@@ -25,7 +25,10 @@
       .then(({ videos }) => {
         if (!Array.isArray(videos) || !videos.length) return;
         const have = new Set([...sc.querySelectorAll('a[href]')].map(a => idOf(a.href)).filter(Boolean));
-        const fresh = videos.filter(v => v && /^[A-Za-z0-9_-]{6,}$/.test(v.id) && !have.has(v.id));
+        /* Only uploads newer than the newest one already on the page (the feed
+           is newest first), so a video an editor removed does not come back. */
+        const stop = videos.findIndex(v => v && have.has(v.id));
+        const fresh = (stop < 0 ? videos : videos.slice(0, stop)).filter(v => v && /^[A-Za-z0-9_-]{6,}$/.test(v.id));
         if (!fresh.length) return;
         const html = fresh.map(v => {
           const t = esc(v.title || '');

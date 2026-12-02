@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """YouTube watcher — GitHub Actions version (stdlib only).
 
-Replaces the Supabase Edge Function (supabase/functions/youtube-watcher/
-index.ts), which kept failing because the GitHub PAT it needs lives as a
+Replaces the old Supabase Edge Function (deleted from the repo), which kept failing because the GitHub PAT it needs lives as a
 Supabase secret, and the secret-setting helper stored a surrogate string
 instead of the real token, so GitHub rejected every commit with 401.
 
@@ -72,7 +71,7 @@ CHANNELS = [
     },
 ]
 
-NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+NS = {"atom": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "media": "http://search.yahoo.com/mrss/"}
 ID_RE = re.compile(r"^[A-Za-z0-9_-]{6,}$")
 
 
@@ -108,6 +107,10 @@ def fetch_feed(channel_id, feed_file=None):
         title_el = entry.find("atom:title", NS)
         vid = vid_el.text.strip() if vid_el is not None and vid_el.text else ""
         title = html.unescape(title_el.text.strip()) if title_el is not None and title_el.text else ""
+        # views="0" = scheduled Premiere/live not started yet; the next run picks it up.
+        stats = entry.find("media:group/media:community/media:statistics", NS)
+        if stats is not None and stats.get("views") == "0":
+            continue
         if ID_RE.match(vid):
             videos.append({"id": vid, "title": title})
     return videos

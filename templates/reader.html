@@ -246,7 +246,7 @@ function buildPages(goTo) {
   io && io.disconnect();
   pagesEl.replaceChildren();
   const w = pageW * scale; // اندازهٔ موقت تا رندر واقعی
-  io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && renderPage(e.target)), { root: pagesEl, rootMargin: '900px 0px' });
+  io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? renderPage(e.target) : freePage(e.target)), { root: pagesEl, rootMargin: '900px 0px' });
   for (let i = 1; i <= pdf.numPages; i++) {
     const el = h('div', { className: 'page' }); el.dataset.n = i;
     el.style.width = Math.round(w) + 'px'; el.style.height = Math.round(w * ratio) + 'px';
@@ -281,6 +281,15 @@ async function imageBoxes(page, vp, dpr, W, H) {
     }
   }
   return boxes;
+}
+
+/* صفحه‌ای که از دید دور شد: بوم‌ها آزاد شوند (Safari برای حافظهٔ همهٔ canvasها سقف دارد)؛
+   اندازهٔ div می‌ماند تا اسکرول نپرد و هنگام برگشت دوباره رسم می‌شود */
+function freePage(el) {
+  if (!el._k) return;
+  el._k = null;
+  el.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; });
+  el.replaceChildren();
 }
 
 async function renderPage(el) {
