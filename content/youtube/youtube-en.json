@@ -116,6 +116,15 @@
       "channelLabel": "Featured video",
       "title": "The Odyssey: A Forgotten Revelation from God? - الأوديسة: وحيٌ إلهي طواه النسيان",
       "ctaLabel": "Watch on YouTube ↗"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=SWuimd-P68w",
+      "autoTitle": false,
+      "thumb": "https://i.ytimg.com/vi/SWuimd-P68w/hqdefault.jpg",
+      "thumbAlt": "Featured video",
+      "channelLabel": "Featured video",
+      "title": "Does God Accept Human Sacrifice? - هل يقبل الله التضحية بالبشر؟",
+      "ctaLabel": "Watch on YouTube ↗"
     }
   ]
 }
