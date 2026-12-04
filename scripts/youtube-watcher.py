@@ -201,6 +201,11 @@ def to_entry(video_id, ch, title):
     }
 
 
+def append_new(videos, to_add, ch):
+    """to_add is newest first (feed order); storage is newest last."""
+    videos.extend(to_entry(v["id"], ch, v["title"]) for v in reversed(to_add))
+
+
 def main(argv):
     dry_run = "--dry-run" in argv
     skip_shorts = "--skip-shorts-check" in argv
@@ -244,8 +249,7 @@ def main(argv):
         if not to_add or dry_run:
             total_added += len(to_add)
             continue
-        for v in to_add:
-            data["videos"].append(to_entry(v["id"], ch, v["title"]))
+        append_new(data["videos"], to_add, ch)
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(data, fh, ensure_ascii=False, indent=2)
             fh.write("\n")

@@ -137,4 +137,10 @@ assert [x["id"] for x in _add] == ["unk1"], _add
 _add, _ = _w.pick_new(_feed, _v("new1", "unk1", "kept"), {"kept", "unk1"}, _seen)
 assert _add == [], _add
 
+# Two uploads in one run: the newest must still render first.
+_vids = [{"url": "https://www.youtube.com/watch?v=oldone", "title": "old"}]
+_w.append_new(_vids, _v("newest", "newer"), _w.CHANNELS[0])
+_html = _mod.render_videos(_vids)
+assert _html.index("newest") < _html.index("newer") < _html.index("oldone"), _html
+
 print("test_build_content: ok")
