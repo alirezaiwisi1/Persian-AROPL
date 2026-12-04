@@ -33,9 +33,8 @@
 .cal-btn{border-radius:9px;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 16px;font-weight:800;font-size:.82rem;cursor:pointer;border:0;transition:transform .2s,box-shadow .2s,opacity .2s}
 .cal-btn-gold{background:var(--gold);color:#17120a;box-shadow:0 10px 32px rgba(0,0,0,.3)}
 .cal-btn-gold:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(253,195,94,.18)}
-.cal-btn-outline{background:var(--gold);color:#17120a;box-shadow:0 10px 32px rgba(0,0,0,.3)}
-.cal-tabs .cal-btn-outline{opacity:.55}
-.cal-btn-outline:hover{opacity:1;transform:translateY(-3px)}
+.cal-btn-outline{background:none;border:1px solid rgba(253,195,94,.55);color:#fff}
+.cal-btn-outline:hover{background:rgba(253,195,94,.1);transform:translateY(-3px)}
 .cal-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .cal-field{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;font-size:.8rem;color:var(--muted)}
 .cal-page select,.cal-page input[type=number],.cal-page input[type=text]{width:100%;min-height:52px;padding:0 14px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:1rem}
@@ -67,8 +66,8 @@
 .cal-page ul.cal-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);color:var(--text-soft)}
 .cal-page ul.cal-list li:last-child{border:0}
 .cal-page ul.cal-list small{color:var(--muted);margin-inline-start:10px}
-.cal-x{border-radius:9px;background:var(--gold);border:0;color:#17120a;font-weight:800;font-size:.82rem;min-height:36px;padding:0 14px;cursor:pointer}
-.cal-x:hover{box-shadow:0 8px 24px rgba(253,195,94,.18)}
+.cal-x{border-radius:9px;background:none;border:1px solid rgba(253,195,94,.55);color:#fff;font-weight:800;font-size:.82rem;min-height:36px;padding:0 14px;cursor:pointer}
+.cal-x:hover{background:rgba(253,195,94,.1)}
 .cal-checks{display:flex;gap:22px;flex-wrap:wrap;margin:20px 0;color:var(--text-soft)}
 .cal-checks label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .cal-checks input{width:20px;height:20px;accent-color:var(--gold);border-radius:6px}
