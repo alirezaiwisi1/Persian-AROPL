@@ -37,10 +37,12 @@ self.myBooks = (() => {
   const fa = n => Number(n).toLocaleString('fa-IR');
   const say = t => { msg.textContent = t; };
   const tile = it => {
-    const a = document.createElement('a');
-    a.className = 'my-book'; a.href = '/books/read/?u=' + encodeURIComponent(it.id);
-    a.innerHTML = '<span class="my-book-cover" aria-hidden="true"></span><span class="my-book-title"></span><span class="my-book-size"></span>'
+    /* div، نه a: دکمهٔ حذف نباید داخل لینک باشد؛ لینکِ عنوان با ::after کل کاشی را می‌پوشاند */
+    const a = document.createElement('div');
+    a.className = 'my-book';
+    a.innerHTML = '<span class="my-book-cover" aria-hidden="true"></span><a class="my-book-title"></a><span class="my-book-size"></span>'
       + '<button class="my-book-del" type="button" aria-label="حذف کتاب" title="حذف">×</button>';
+    a.querySelector('.my-book-title').href = '/books/read/?u=' + encodeURIComponent(it.id);
     a.querySelector('.my-book-cover').textContent = (it.title || '؟').trim().charAt(0);
     a.querySelector('.my-book-title').textContent = it.title;
     a.querySelector('.my-book-size').textContent = fa(Math.max(.1, Math.round(it.size / 1048576 * 10) / 10)) + ' مگابایت';
@@ -53,7 +55,7 @@ self.myBooks = (() => {
   async function render() {
     let items = [];
     try { items = await myBooks.all(); } catch { say('مرورگر شما ذخیره‌سازی محلی را اجازه نمی‌دهد (مثلاً حالت خصوصی).'); }
-    grid.querySelectorAll('a.my-book').forEach(n => n.remove());
+    grid.querySelectorAll('div.my-book').forEach(n => n.remove());
     items.forEach(it => grid.append(tile(it)));
   }
   async function add(files) {
