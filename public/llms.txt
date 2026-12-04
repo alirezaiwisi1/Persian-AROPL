@@ -12,6 +12,7 @@
 - [The Goal of the Wise — دانلود کتاب هدف حکیم](https://aroplfarsi.pages.dev/books/the-goal-of-the-wise/): The book "The Goal of the Wise" (December 2022, 42 chapters). Persian PDF download, audio reading, official download. Winner — Italy International Book Award 2025.
 - [The Mahdi's Manifesto — دانلود مانیفست مهدی](https://aroplfarsi.pages.dev/books/the-mahdis-manifesto/): The 31-page booklet "The Mahdi's Manifesto" (2024). Persian PDF download, audio reading, official download.
 - [Al-Haft Al-Shareef — کتاب هفت شریف](https://aroplfarsi.pages.dev/books/al-haft-al-sharif/): Al-Haft Al-Shareef, from the virtues of Imam Ja'far al-Sadiq, narrated by al-Mufaddal ibn Omar, 67 chapters; Persian translation based on Abdullah Hashem's English translation. Read or download the Persian PDF.
+- [Calendar — تقویم دولت عدل الهی](https://aroplfarsi.pages.dev/calendar/): Solar Hijri, Gregorian and lunar date converter, clock, monthly events and yearly calendar download.
 - [Study — مطالعه](https://aroplfarsi.pages.dev/study): Study texts and resources in Persian and English.
 
 ## Books (PDF, Persian)

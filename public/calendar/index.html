@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="google-site-verification" content="UtDqsC1IDtZ7wGmc5lbi9mdQpYuzQoKCsZTjbFTYwok">
+  <meta name="msvalidate.01" content="093DB43ABC052760BB6AE943065A92D6">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090a0c">
+  <meta name="description" content="تقویم دولت عدل الهی: تبدیل تاریخ هجری شمسی، میلادی و قمری، ساعت، رویدادهای ماه و دانلود تقویم سالانه.">
+  <title>تقویم دولت عدل الهی | دین صلح و نور احمدی</title>
+  <link rel="icon" href="/assets/images/favicon/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/assets/images/favicon/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/images/favicon/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#090a0c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="دین صلح و نور احمدی">
+  <meta property="og:url" content="https://aroplfarsi.pages.dev/calendar/">
+  <meta property="og:title" content="تقویم دولت عدل الهی | دین صلح و نور احمدی">
+  <meta property="og:description" content="تقویم دولت عدل الهی: تبدیل تاریخ هجری شمسی، میلادی و قمری، ساعت، رویدادهای ماه و دانلود تقویم سالانه.">
+  <meta property="og:image" content="https://aroplfarsi.pages.dev/assets/images/favicon/og-image.jpg">
+  <meta property="og:locale" content="fa_IR">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="تقویم دولت عدل الهی | دین صلح و نور احمدی">
+  <meta name="twitter:description" content="تقویم دولت عدل الهی: تبدیل تاریخ هجری شمسی، میلادی و قمری، ساعت، رویدادهای ماه و دانلود تقویم سالانه.">
+  <meta name="twitter:image" content="https://aroplfarsi.pages.dev/assets/images/favicon/og-image.jpg">
+  <link rel="canonical" href="https://aroplfarsi.pages.dev/calendar/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/calendar.css">
+</head>
+<body class="study-page">
+<header class="site-header" id="site-header">
+  <a class="brand" href="/" aria-label="صفحه اصلی"><img src="/assets/images/logo.webp" alt="لوگو" width="54" height="54"><span>دین صلح و نور احمدی</span></a>
+  <nav class="desktop-nav" aria-label="ناوبری اصلی">
+    <a href="/library/">کتابخانه</a>
+    <a href="/#videos">ویدیوها</a>
+    <a href="/#channels">شبکه‌ها</a>
+    <a class="active" href="/calendar/" aria-current="page">تقویم</a>
+    <a href="/the-ahmadi-religion-of-peace-and-light/">درباره ما</a>
+    <a class="nav-cta" href="/study">مطالعه</a>
+  </nav>
+  <button class="menu-toggle" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <a href="/library/">کتابخانه</a><a href="/#videos">ویدیوها</a><a href="/#channels">شبکه‌ها</a><a href="/calendar/">تقویم</a><a href="/the-ahmadi-religion-of-peace-and-light/">درباره ما</a><a class="menu-cta" href="/study">مطالعه و آشنایی</a>
+</div>
+
+<main id="top" class="cal-page">
+<div id="cal" lang="fa" dir="rtl">
+<section class="cal-hero">
+  <h1 class="cal-sr">تقویم دولت عدل الهی</h1>
+  <div class="cal-lang"><select id="lang" aria-label="Language"></select></div>
+  <div class="cal-hero-grid">
+    <div class="cal-clock-wrap">
+      <div class="cal-clock" id="clock" aria-hidden="true">
+        <div class="cal-motto">Divine Just State</div>
+        <div class="cal-hand cal-hour" id="hh"></div>
+        <div class="cal-hand cal-minute" id="hm"></div>
+        <div class="cal-hand cal-second" id="hs"></div>
+        <div class="cal-pin"></div>
+      </div>
+      <div class="cal-digital" id="digital" role="timer"></div>
+    </div>
+    <div class="cal-card cal-res" id="res"></div>
+  </div>
+</section>
+<section class="cal-section" id="monthEv">
+  <div class="cal-section-heading"><h2 class="cal-title" id="mTitle"></h2></div>
+  <div class="cal-row" style="justify-content:center"><label class="cal-field" style="flex:0 1 240px"><span data-i="m"></span><select id="ms"></select></label></div>
+  <div class="cal-panel"><ul class="cal-list" id="mList"></ul></div>
+</section>
+<section class="cal-section" id="convert">
+  <div class="cal-section-heading"><h2 class="cal-title" data-i="conv"></h2></div>
+  <div class="cal-actions cal-tabs" id="tabs"></div>
+  <div class="cal-row">
+    <label class="cal-field"><span data-i="d"></span><select id="fd"></select></label>
+    <label class="cal-field"><span data-i="m"></span><select id="fm"></select></label>
+    <label class="cal-field"><span data-i="y"></span><input id="fy" type="number" step="1" inputmode="numeric"></label>
+    <button class="cal-btn cal-btn-gold cal-small" id="go" data-i="go"></button>
+    <button class="cal-btn cal-btn-outline cal-small" id="now" data-i="now"></button>
+  </div>
+  <p class="cal-err" id="err" role="alert"></p>
+  <div class="cal-panel"><h3 data-i="on"></h3><ul class="cal-list" id="onList"></ul></div>
+</section>
+
+<section class="cal-section" id="events">
+  <div class="cal-section-heading"><h2 class="cal-title" data-i="ev"></h2><p class="cal-muted" data-i="evs"></p></div>
+  <div class="cal-row">
+    <label class="cal-field" style="flex:2 1 220px"><span data-i="t"></span><input id="et" type="text" maxlength="80"></label>
+    <label class="cal-field"><span id="ecl"></span><select id="ec"></select></label>
+    <label class="cal-field"><span data-i="m"></span><select id="em"></select></label>
+    <label class="cal-field" style="flex:0 1 90px"><span data-i="d"></span><input id="ed" type="number" min="1" max="31" value="1"></label>
+    <label class="cal-field" style="flex:0 1 130px"><span data-i="y"></span><input id="ey" type="number" step="1"></label>
+    <button class="cal-btn cal-btn-gold cal-small" id="add" data-i="add"></button>
+  </div>
+  <div class="cal-panel"><ul class="cal-list" id="evList"></ul></div>
+</section>
+
+<section class="cal-section" id="download">
+  <div class="cal-section-heading"><h2 class="cal-title" data-i="dl"></h2><p class="cal-muted" data-i="dls"></p></div>
+  <div class="cal-row" style="justify-content:center">
+    <label class="cal-field" style="flex:0 1 200px"><span data-i="yr"></span><input id="dy" type="number" step="1"></label>
+  </div>
+  <div class="cal-checks" style="justify-content:center">
+    <label><input type="checkbox" id="dev" checked><span data-i="dlev"></span></label>
+    <label><input type="checkbox" id="dlab" checked><span data-i="dllab"></span></label>
+  </div>
+  <div class="cal-actions"><button class="cal-btn cal-btn-gold" id="dlbtn" data-i="btn"></button></div>
+</section>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <div class="footer-brand"><img src="/assets/images/logo.webp" alt="لوگو" width="48" height="48"><div><strong>دین صلح و نور احمدی</strong><small>HUMANITY FIRST</small></div></div>
+    <nav class="footer-links" aria-label="پیوندهای پایین صفحه"><a href="/#books">کتاب‌ها</a><a href="/#videos">ویدیوها</a><a href="/#channels">شبکه‌ها</a><a href="/study">مطالعه</a><a href="https://theahmadireligion.org/" target="_blank" rel="noopener">وب‌سایت رسمی ↗</a></nav>
+    <a class="to-top" href="#top" aria-label="بازگشت به بالا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 6-6 6 6"/></svg></a>
+  </div>
+  <div class="footer-note"><p>© 2026 · تمامی حقوق محفوظ است.</p><small>HUMANITY FIRST</small></div>
+</footer>
+
+<script src="/assets/js/config.js"></script>
+<script src="/assets/js/tiktok-accounts.js"></script>
+<script src="/assets/js/main.js" defer></script>
+<script src="/assets/js/calendar.js" defer></script>
+</body>
+</html>

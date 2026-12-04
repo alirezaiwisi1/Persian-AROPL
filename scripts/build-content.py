@@ -956,6 +956,12 @@ def main():
     with open(os.path.join(PUB, "books", "read", "index.html"), "w", encoding="utf-8") as fh:
         fh.write(rd)
 
+    # ================= /calendar/ (static page; template is copied as-is) =================
+    os.makedirs(os.path.join(PUB, "calendar"), exist_ok=True)
+    with open(os.path.join(TPL, "calendar.html"), encoding="utf-8") as src, \
+         open(os.path.join(PUB, "calendar", "index.html"), "w", encoding="utf-8") as fh:
+        fh.write(src.read())
+
     print("[build-content] books=%d youtube=%d accounts=%d study_fa=%d study_en=%d"
           % (len(books), len(youtube), len(accounts), len(study_fa["sections"]), len(study_en["sections"])))
 
