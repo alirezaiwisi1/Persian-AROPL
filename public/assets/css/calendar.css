@@ -76,7 +76,7 @@
 @media(prefers-reduced-motion:reduce){.cal-btn{transition:none}}
 /* language switch in the site header, next to the menu (same look as the study page's lang-seg) */
 .cal-tools{display:flex;align-items:center;gap:8px}
-.cal-tools select{appearance:none;-webkit-appearance:none;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(253,195,94,.4);background:rgba(8,9,10,.7);color:#d8d3ca;font:700 .78rem 'Vazirmatn',sans-serif;cursor:pointer}
-.cal-tools select option{background:#15171b}
+.cal-tools select{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;height:36px;padding:0 12px;border-radius:12px;border:1px solid rgba(253,195,94,.4);background:rgba(8,9,10,.7);color:#d8d3ca;font:700 .78rem 'Vazirmatn',sans-serif;cursor:pointer}
+.cal-tools select option{background:#15171b;text-align:center}
 .cal-tools select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(max-width:560px){.cal-body .brand span{display:inline}.cal-tools select{padding:0 8px;font-size:.72rem}}
