@@ -130,7 +130,7 @@ function render(){
   document.querySelectorAll('[data-i]').forEach(el=>el.textContent=T(el.dataset.i));
   const td=nowG();
   clockNums();
-  $('#tabs').innerHTML=['s','g','l'].map(c=>`<button class="cal-btn cal-small ${mode==c?'cal-btn-gold':'cal-btn-outline'}" data-m="${c}" aria-pressed="${mode==c}">${T(c)}</button>`).join('');
+  $('#tabs').innerHTML=['s','g','l'].map(c=>`<button class="cal-btn ${mode==c?'cal-btn-gold':'cal-btn-outline'}" data-m="${c}" aria-pressed="${mode==c}">${T(c)}</button>`).join('');
   fields();
   const ec=$('#ec').value||'g';
   $('#ec').innerHTML=['s','g','l'].map(c=>`<option value="${c}"${c==ec?' selected':''}>${T(c)}</option>`).join('');
