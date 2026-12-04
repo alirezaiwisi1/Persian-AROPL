@@ -31,7 +31,7 @@
   <link rel="stylesheet" href="/assets/css/style.css">
   <link rel="stylesheet" href="/assets/css/calendar.css">
 </head>
-<body class="study-page">
+<body class="study-page cal-body">
 <header class="site-header" id="site-header">
   <a class="brand" href="/" aria-label="صفحه اصلی"><img src="/assets/images/logo.webp" alt="لوگو" width="54" height="54"><span>دین صلح و نور احمدی</span></a>
   <nav class="desktop-nav" aria-label="ناوبری اصلی">
@@ -42,9 +42,12 @@
     <a href="/the-ahmadi-religion-of-peace-and-light/">درباره ما</a>
     <a class="nav-cta" href="/study">مطالعه</a>
   </nav>
+  <div class="cal-tools">
+    <select id="lang" aria-label="زبان / Language"></select>
   <button class="menu-toggle" type="button" aria-label="باز کردن منو" aria-expanded="false" aria-controls="mobile-menu">
     <span></span><span></span><span></span>
   </button>
+  </div>
 </header>
 
 <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
@@ -55,7 +58,6 @@
 <div id="cal" lang="fa" dir="rtl">
 <section class="cal-hero">
   <h1 class="cal-sr">تقویم دولت عدل الهی</h1>
-  <div class="cal-lang"><select id="lang" aria-label="Language"></select></div>
   <div class="cal-hero-grid">
     <div class="cal-clock-wrap">
       <div class="cal-clock" id="clock" aria-hidden="true">
