@@ -1,5 +1,5 @@
 /* Calendar page (/calendar/). Built from Calendar373636.html; every class is cal-* so style.css never collides. */
-.cal-page{--surface2:#15171b;--text-soft:#ded9d0;--border:rgba(255,255,255,.07);--r:0;--rb:0;--pad-x:clamp(20px,5vw,44px);padding-bottom:8px}
+.cal-page{--surface2:#15171b;--text-soft:#ded9d0;--border:rgba(255,255,255,.07);--r:16px;--rb:16px;--pad-x:clamp(20px,5vw,44px);padding-bottom:8px}
 .cal-page button,.cal-page select,.cal-page input{font:inherit;color:inherit}
 .cal-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cal-hero{padding:calc(var(--header) + 28px) var(--pad-x) 0;background:radial-gradient(circle at 50% 18%,rgba(253,195,94,.10),transparent 60%)}
@@ -30,7 +30,7 @@
 .cal-page h2.cal-title{font-size:clamp(1.8rem,4.5vw,3.2rem);line-height:1.2;margin:0 0 12px;font-weight:800}
 .cal-page h3{font-size:1.4rem;line-height:1.5;margin:6px 0}
 .cal-muted{color:var(--muted);margin:0}
-.cal-btn{border-radius:0;display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;font-weight:800;font-size:.98rem;cursor:pointer;border:0;transition:transform .2s,background .2s,box-shadow .2s}
+.cal-btn{border-radius:9px;display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;font-weight:800;font-size:.98rem;cursor:pointer;border:0;transition:transform .2s,background .2s,box-shadow .2s}
 .cal-btn-gold{background:var(--gold);color:#17120a;box-shadow:0 10px 32px rgba(0,0,0,.3)}
 .cal-btn-gold:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(253,195,94,.18)}
 .cal-btn-outline{background:none;border:1px solid rgba(253,195,94,.55);color:#fff}
@@ -38,7 +38,7 @@
 .cal-btn.cal-small{min-height:46px;padding:0 20px;font-size:.85rem}
 .cal-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
 .cal-field{display:flex;flex-direction:column;gap:4px;flex:1 1 150px;font-size:.8rem;color:var(--muted)}
-.cal-page select,.cal-page input[type=number],.cal-page input[type=text]{width:100%;min-height:52px;padding:0 14px;background:var(--surface2);border:1px solid var(--border);border-radius:0;color:var(--text);font-size:1rem}
+.cal-page select,.cal-page input[type=number],.cal-page input[type=text]{width:100%;min-height:52px;padding:0 14px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:1rem}
 .cal-page select option{background:var(--surface2)}
 .cal-page select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-left:44px;padding-right:14px;background-color:var(--surface2);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23fdc35e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:left 18px center;background-size:12px 8px}
 .cal-page :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -67,7 +67,7 @@
 .cal-page ul.cal-list li{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);color:var(--text-soft)}
 .cal-page ul.cal-list li:last-child{border:0}
 .cal-page ul.cal-list small{color:var(--muted);margin-inline-start:10px}
-.cal-x{border-radius:0;background:none;border:1px solid var(--border);color:var(--muted);min-height:36px;padding:0 14px;cursor:pointer}
+.cal-x{border-radius:9px;background:none;border:1px solid var(--border);color:var(--muted);min-height:36px;padding:0 14px;cursor:pointer}
 .cal-x:hover{border-color:var(--gold);color:var(--gold)}
 .cal-checks{display:flex;gap:22px;flex-wrap:wrap;margin:20px 0;color:var(--text-soft)}
 .cal-checks label{display:flex;align-items:center;gap:8px;cursor:pointer}
