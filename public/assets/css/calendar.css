@@ -1,6 +1,6 @@
 /* Calendar page (/calendar/). Built from Calendar373636.html; every class is cal-* so style.css never collides. */
 .cal-page{--surface2:#15171b;--text-soft:#ded9d0;--border:rgba(255,255,255,.07);--r:16px;--rb:16px;--pad-x:clamp(20px,5vw,44px);padding-bottom:8px}
-.cal-page button,.cal-page select,.cal-page input{font:inherit;color:inherit}
+:where(.cal-page button,.cal-page select,.cal-page input){font:inherit;color:inherit}
 .cal-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cal-hero{padding:calc(var(--header) + 28px) var(--pad-x) 0;background:radial-gradient(circle at 50% 18%,rgba(253,195,94,.10),transparent 60%)}
 .cal-hero-grid{direction:ltr;width:min(100%,var(--max));margin:auto;display:flex;flex-direction:column;gap:22px}
