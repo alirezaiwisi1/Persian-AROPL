@@ -137,11 +137,11 @@ function render(){
   const em=$('#em').value;evMonths();if(em)$('#em').value=em;
   $('#res').innerHTML=box(G);
   const k=G.y+'-'+G.m+'-'+G.d;
-  if(MSK!==k){MSK=k;const J=toJ(G);MS={y:J.y,m:J.m}}
-  $('#ms').innerHTML=opts(12,MS.m,i=>nm('s',i,MS.y));
-  $('#mTitle').textContent=T('mev')+' '+nm('s',MS.m,MS.y);
+  if(MSK!==k){MSK=k;MS={y:G.y,m:G.m}}
+  $('#ms').innerHTML=opts(12,MS.m,i=>nm('g',i,MS.y));
+  $('#mTitle').textContent=T('mev')+' '+nm('g',MS.m,MS.y)+' '+num(MS.y);
   const items=[];
-  for(let d=1;d<=jdim(MS.y,MS.m);d++){const g=fromJ({y:MS.y,m:MS.m,d});EV.filter(e=>hit(e,g)).forEach(e=>items.push(`<li><span>${esc(e.t)}</span><small><bdi>${num(d)} ${nm('s',MS.m,MS.y)}</bdi></small></li>`))}
+  for(let d=1;d<=gdim(MS.y,MS.m);d++){const g={y:MS.y,m:MS.m,d};EV.filter(e=>hit(e,g)).forEach(e=>items.push(`<li><span>${esc(e.t)}</span><small><bdi>${num(d)} ${nm('g',MS.m,MS.y)}</bdi></small></li>`))}
   $('#mList').innerHTML=items.length?items.join(''):`<li class="cal-muted">${T('none')}</li>`;
   const today=EV.filter(e=>hit(e,G));
   $('#onList').innerHTML=today.length?today.map(e=>`<li>${esc(e.t)}</li>`).join(''):`<li class="cal-muted">${T('none')}</li>`;
