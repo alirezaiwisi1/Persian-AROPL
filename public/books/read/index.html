@@ -159,6 +159,7 @@ h2::after{content:"";flex:1;height:1px;background:var(--border)}
     <button class="ib" id="zo" aria-label="کوچک‌نمایی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg></button>
     <button class="ib" id="zi" aria-label="بزرگ‌نمایی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <span class="sep"></span>
+    <button class="ib" id="ro" hidden aria-label="قفل چرخش صفحه" title="قفل چرخش صفحه"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17h2"/></svg></button>
     <button class="ib on" id="dm" aria-label="حالت تاریک هوشمند" title="حالت تاریک هوشمند"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
   </div>
   <div class="pages" id="pages"></div>
@@ -240,7 +241,7 @@ async function openBook(meta, getData) {
     const p1 = await pdf.getPage(1); const v = p1.getViewport({ scale: 1 }); ratio = v.height / v.width;
     pageW = v.width; zoomRel = 1; layoutW = pagesEl.clientWidth; scale = fitScale();
     $('#pgtot').textContent = '/ ' + pdf.numPages;
-    buildPages(startPage || +lsGet('pos:' + bookId, 1)); startPage = 0; lockX();
+    buildPages(startPage || +lsGet('pos:' + bookId, 1)); startPage = 0; lockX(); lockO();
   } catch (e) {
     pagesEl.replaceChildren(h('div', { className: 'empty', textContent: 'باز کردن این فایل ممکن نشد. مطمئن شوید PDF سالم است.' }));
   }
@@ -391,6 +392,24 @@ $('#zo').onclick = () => zoom(1 / 1.2);
 $('#dm').onclick = () => {
   docDark = !docDark; lsSet('reader-dark', docDark ? '1' : '0'); syncDm();
   [...pagesEl.children].forEach(el => { delete el.dataset.force; applyMode(el); });
+};
+/* جهت صفحه (افقی/عمودی): هنگام خروج از برنامه همان جهت ذخیره و در برگشت قفل می‌شود.
+   دکمهٔ قفل، چرخش آزاد را برمی‌گرداند. shortcut: lock() فقط در اپ نصب‌شده یا تمام‌صفحه کار می‌کند؛ در تب مرورگر بی‌اثر است. */
+const so = screen.orientation;
+let orient = lsGet('reader-orient', '');
+const syncRo = () => $('#ro').classList.toggle('on', !!orient);
+function lockO() {
+  if (!orient || !so || !so.lock) return;
+  so.lock(orient).then(() => { $('#ro').hidden = false; syncRo(); }, () => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (!pdf || !so) return;
+  if (document.hidden) { orient = so.type.startsWith('landscape') ? 'landscape' : 'portrait'; lsSet('reader-orient', orient); }
+  else lockO();
+});
+$('#ro').onclick = () => {
+  if (orient) { orient = ''; lsSet('reader-orient', ''); so.unlock && so.unlock(); syncRo(); }
+  else { orient = so.type.startsWith('landscape') ? 'landscape' : 'portrait'; lsSet('reader-orient', orient); lockO(); }
 };
 function closeReader() {
   token++; pdf && pdf.destroy(); pdf = null; io && io.disconnect();
