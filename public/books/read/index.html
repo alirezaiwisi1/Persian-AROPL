@@ -392,18 +392,18 @@ $('#dm').onclick = () => {
   docDark = !docDark; lsSet('reader-dark', docDark ? '1' : '0'); syncDm();
   [...pagesEl.children].forEach(el => { delete el.dataset.force; applyMode(el); });
 };
-/* افقی/عمودی لحظهٔ خروج از اپ، در برگشت به خواندن قفل می‌شود (تا بستن کتاب).
-   اگر کروم قفل بدون تمام‌صفحه را رد کند، اولین لمس صفحه تمام‌صفحه می‌کند و قفل می‌زند. */
+/* جهت هنگام خواندن (اسکرول/لمس) ثبت می‌شود، نه هنگام خروج: سامسونگ موقع رفتن به خانه
+   قبل از پنهان‌شدن صفحه آن را عمودی می‌کند. اگر افقی بود، در برگشت افقی قفل می‌شود (تا بستن کتاب).
+   اگر کروم قفل بدون تمام‌صفحه را رد کند، اولین لمس تمام‌صفحه می‌کند و قفل می‌زند. */
 const so = screen.orientation;
 let orient = lsGet('reader-orient', '');
-const lockO = () => orient && so && so.lock ? so.lock(orient) : Promise.resolve();
-const lockFs = () => { if (orient && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(lockO).catch(() => {}); };
-const keepO = () => { if (orient && so && !so.type.startsWith(orient)) lockO().catch(() => pagesEl.addEventListener('pointerup', lockFs, { once: true })); };
-document.addEventListener('visibilitychange', () => {
-  if (!pdf || !so) return;
-  if (document.hidden) { orient = so.type.split('-')[0]; lsSet('reader-orient', orient); }
-  else keepO();
-});
+const noteO = () => { if (so && !document.hidden) { orient = so.type.split('-')[0]; lsSet('reader-orient', orient); } };
+const lockO = () => so.lock(orient);
+const lockFs = () => { if (orient === 'landscape' && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(lockO).catch(() => {}); };
+const keepO = () => { if (orient === 'landscape' && so && so.lock) lockO().catch(() => pagesEl.addEventListener('pointerup', lockFs, { once: true })); };
+pagesEl.addEventListener('scroll', noteO, { passive: true });
+pagesEl.addEventListener('pointerdown', noteO);
+document.addEventListener('visibilitychange', () => { if (pdf && !document.hidden) keepO(); });
 function closeReader() {
   orient = ''; lsSet('reader-orient', ''); so && so.unlock && so.unlock(); document.fullscreenElement && document.exitFullscreen().catch(() => {});
   token++; pdf && pdf.destroy(); pdf = null; io && io.disconnect();
