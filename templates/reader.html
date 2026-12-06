@@ -398,11 +398,11 @@ $('#dm').onclick = () => {
    قبل از پنهان‌شدن صفحه آن را عمودی می‌کند. اگر افقی بود، در برگشت افقی قفل می‌شود (تا بستن کتاب).
    اگر کروم قفل بدون تمام‌صفحه را رد کند، اولین لمس تمام‌صفحه می‌کند و قفل می‌زند. */
 const so = screen.orientation;
-let orient = lsGet('reader-orient', '');
-const noteO = () => { if (so && !document.hidden) { orient = so.type.split('-')[0]; lsSet('reader-orient', orient); } };
+let orient = lsGet('reader-orient', ''), waitFs = false;
+const noteO = () => { if (so && !document.hidden && !waitFs) { orient = so.type.split('-')[0]; lsSet('reader-orient', orient); } };
 const lockO = () => so.lock(orient);
-const lockFs = () => { if (orient === 'landscape' && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(lockO).catch(() => {}); };
-const keepO = () => { if (orient === 'landscape' && so && so.lock) lockO().catch(() => pagesEl.addEventListener('pointerup', lockFs, { once: true })); };
+const lockFs = () => { waitFs = false; if (orient === 'landscape' && !document.fullscreenElement) document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(lockO).catch(() => {}); };
+const keepO = () => { if (orient === 'landscape' && so && so.lock) lockO().catch(() => { if (!waitFs) { waitFs = true; pagesEl.addEventListener('pointerup', lockFs, { once: true }); } }); };
 pagesEl.addEventListener('scroll', noteO, { passive: true });
 pagesEl.addEventListener('pointerdown', noteO);
 document.addEventListener('visibilitychange', () => { if (pdf && !document.hidden) keepO(); });
