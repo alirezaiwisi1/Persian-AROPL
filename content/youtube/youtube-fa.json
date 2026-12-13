@@ -218,6 +218,15 @@
       "channelLabel": "ویدیوی فارسی",
       "title": "آیا خدا قربانی انسان را می‌پذیرد؟",
       "ctaLabel": "مشاهده در YouTube ↗"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=DsexfgVkOp0",
+      "autoTitle": false,
+      "thumb": "https://i.ytimg.com/vi/DsexfgVkOp0/hqdefault.jpg",
+      "thumbAlt": "ویدیوی منتخب فارسی",
+      "channelLabel": "ویدیوی فارسی",
+      "title": "آیا عیسی به آدم دستور داد از میوه‌ی ممنوعه بخورد؟",
+      "ctaLabel": "مشاهده در YouTube ↗"
     }
   ]
 }
