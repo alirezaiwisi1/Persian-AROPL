@@ -125,6 +125,15 @@
       "channelLabel": "Featured video",
       "title": "Does God Accept Human Sacrifice? - هل يقبل الله التضحية بالبشر؟",
       "ctaLabel": "Watch on YouTube ↗"
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=YnWAYmtSTs0",
+      "autoTitle": false,
+      "thumb": "https://i.ytimg.com/vi/YnWAYmtSTs0/hqdefault.jpg",
+      "thumbAlt": "Featured video",
+      "channelLabel": "Featured video",
+      "title": "The Mysterious Ways of God Revealed - كشف أسرار التدبير الإلهي",
+      "ctaLabel": "Watch on YouTube ↗"
     }
   ]
 }
